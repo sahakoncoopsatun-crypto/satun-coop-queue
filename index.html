@@ -872,15 +872,15 @@
                             </div>
                         </div>
 
-                        <!-- รายการจองล่วงหน้าประจำวัน (สำหรับเจ้าหน้าที่ช่วยตรวจสอบ/เช็กอินกรณีฉุกเฉิน) -->
+                        <!-- รายการจองล่วงหน้าที่ยังไม่เช็กอิน (ทั้งวันนี้และวันล่วงหน้า) -->
                         <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-5">
                             <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
                                 <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-calendar-day text-brand-700"></i> คิวจองล่วงหน้าวันนี้ที่ยังไม่เช็กอิน
+                                    <i class="fa-solid fa-calendar-day text-brand-700"></i> คิวจองล่วงหน้าที่ยังไม่เช็กอิน (วันนี้และล่วงหน้า)
                                 </h3>
                                 <span id="staff-booked-today-count" class="px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-800 text-xs font-bold">0 รายการ</span>
                             </div>
-                            <div id="staff-booked-today-list" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+                            <div id="staff-booked-today-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
                         </div>
                     </div>
 
@@ -1737,6 +1737,7 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <select id="admin-log-date-filter" onchange="renderAdminView()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
+                                <option value="TODAY_AND_UPCOMING" selected>วันนี้ + คิวจองล่วงหน้า</option>
                                 <option value="TODAY">แสดงเฉพาะวันนี้</option>
                                 <option value="ALL">แสดงข้อมูลทั้งหมด</option>
                             </select>
@@ -2366,16 +2367,22 @@
         let firebaseRootRef = null;
         let isFirebaseConnected = false;
 
+        function normalizeDatabaseUrl(url) {
+            return String(url || '').trim().replace(/\/+$/, '');
+        }
+
         function getStoredFirebaseConfig() {
             try {
                 const saved = localStorage.getItem(FIREBASE_CONFIG_STORAGE_KEY);
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    if (parsed && parsed.databaseURL && parsed.apiKey) return parsed;
+                    if (parsed && parsed.databaseURL && parsed.apiKey) {
+                        return { ...parsed, databaseURL: normalizeDatabaseUrl(parsed.databaseURL) };
+                    }
                 }
             } catch (e) {}
             if (DEFAULT_FIREBASE_CONFIG.databaseURL && DEFAULT_FIREBASE_CONFIG.apiKey) {
-                return DEFAULT_FIREBASE_CONFIG;
+                return { ...DEFAULT_FIREBASE_CONFIG, databaseURL: normalizeDatabaseUrl(DEFAULT_FIREBASE_CONFIG.databaseURL) };
             }
             return null;
         }
@@ -2420,13 +2427,15 @@
             return {
                 meta: state.meta || { lastResetDate: getThaiTodayStr() },
                 locationSettings: state.locationSettings || createDefaultLocationSettings(),
+                lineSettings: state.lineSettings || createDefaultLineSettings(),
                 bookingSettings: state.bookingSettings,
                 tvMediaSettings: state.tvMediaSettings,
                 sequences: state.sequences || { A: 0, B: 0, C: 0, D: 0, E: 0 },
                 counters: state.counters,
                 latestAnnouncement: state.latestAnnouncement || null,
                 queues: queuesMap,
-                staffUsers: usersMap
+                staffUsers: usersMap,
+                auditLogs: state.auditLogs || []
             };
         }
 
@@ -2500,7 +2509,7 @@
         }
 
         function saveAndConnectFirebase() {
-            const databaseURL = document.getElementById('fb-database-url').value.trim();
+            const databaseURL = normalizeDatabaseUrl(document.getElementById('fb-database-url').value);
             const apiKey = document.getElementById('fb-api-key').value.trim();
             const projectId = document.getElementById('fb-project-id').value.trim();
             const appId = document.getElementById('fb-app-id').value.trim();
@@ -2557,7 +2566,14 @@
             else appState.queues.push(queueObj);
 
             if (firebaseRootRef) {
-                await firebaseRootRef.child(`queues/${queueObj.id}`).set(queueObj);
+                try {
+                    await firebaseRootRef.child(`queues/${queueObj.id}`).set(queueObj);
+                } catch (err) {
+                    console.error('Firebase write error:', err);
+                    showToast('บันทึกข้อมูลขึ้น Firebase ไม่สำเร็จ: ' + (err.message || 'กรุณาตรวจสอบอินเทอร์เน็ต/Rules'), 'error', 'ซิงก์ฐานข้อมูลไม่สำเร็จ');
+                    saveLocalAndBroadcast();
+                    throw err;
+                }
             } else {
                 saveLocalAndBroadcast();
             }
@@ -5163,12 +5179,20 @@
             return rows.sort((a, b) => (b.completedCount - a.completedCount) || (b.callingCount - a.callingCount));
         }
 
-        function exportStaffPerformanceCSV() {
-            const filterMode = document.getElementById('admin-log-date-filter')?.value || 'TODAY';
+        function getAdminFilteredQueues() {
+            const filterMode = document.getElementById('admin-log-date-filter')?.value || 'TODAY_AND_UPCOMING';
             const todayStr = getThaiTodayStr();
-            const list = filterMode === 'TODAY'
-                ? appState.queues.filter(q => isQueueForDate(q, todayStr))
-                : appState.queues;
+            if (filterMode === 'ALL') return appState.queues;
+            if (filterMode === 'TODAY') return appState.queues.filter(q => isQueueForDate(q, todayStr));
+            return appState.queues.filter(q =>
+                isQueueForDate(q, todayStr) ||
+                (q.type === 'booking' && q.bookingDate && q.bookingDate >= todayStr && q.status !== 'cancelled')
+            );
+        }
+
+        function exportStaffPerformanceCSV() {
+            const todayStr = getThaiTodayStr();
+            const list = getAdminFilteredQueues();
             const stats = buildStaffPerformanceStats(list);
 
             const headers = ['ชื่อเจ้าหน้าที่', 'ช่องบริการ', 'ให้บริการเสร็จสิ้น (ราย)', 'กำลังให้บริการ (ราย)', 'ข้ามคิว (ราย)', 'เวลาบริการเฉลี่ย', 'เร็วสุด', 'นานสุด', 'เวลาให้บริการรวม', 'คะแนนความพึงพอใจเฉลี่ย (เต็ม 5)', 'จำนวนผู้ประเมิน'];
@@ -5197,11 +5221,8 @@
         }
 
         function exportLogsToCSV() {
-            const filterMode = document.getElementById('admin-log-date-filter')?.value || 'TODAY';
             const todayStr = getThaiTodayStr();
-            const list = filterMode === 'TODAY'
-                ? appState.queues.filter(q => isQueueForDate(q, todayStr))
-                : appState.queues;
+            const list = getAdminFilteredQueues();
 
             const headers = ['วันที่', 'เลขคิว', 'ประเภท', 'เลขสมาชิก', 'ชื่อ-นามสกุล', 'สังกัด', 'เบอร์โทร', 'หมวดบริการ', 'เวลาเข้าคิว', 'เวลาเรียกคิว', 'เวลาเสร็จสิ้น', 'เวลารอคิว', 'ระยะเวลาให้บริการ', 'เรื่องที่ติดต่อ', 'บันทึกเจ้าหน้าที่', 'ระยะ GPS (เมตร)', 'ผู้ให้บริการ', 'สถานะ'];
             const rows = list.map(q => {
@@ -5593,10 +5614,14 @@
                 .sort((a, b) => (a.status === 'calling' ? -1 : 1) - (b.status === 'calling' ? -1 : 1) || a.createdAt - b.createdAt);
 
             const onlineLive = appState.queues
-                .filter(q => q.type === 'booking' && (q.status === 'calling' || q.status === 'waiting' || (q.status === 'booked' && q.bookingDate === todayStr)))
+                .filter(q => q.type === 'booking' && (q.status === 'calling' || q.status === 'waiting' || (q.status === 'booked' && (!q.bookingDate || q.bookingDate >= todayStr))))
                 .sort((a, b) => {
                     const order = { calling: 0, waiting: 1, booked: 2 };
-                    return (order[a.status] ?? 3) - (order[b.status] ?? 3) || a.createdAt - b.createdAt;
+                    const statusDiff = (order[a.status] ?? 3) - (order[b.status] ?? 3);
+                    if (statusDiff !== 0) return statusDiff;
+                    const dateDiff = String(a.bookingDate || todayStr).localeCompare(String(b.bookingDate || todayStr));
+                    if (dateDiff !== 0) return dateDiff;
+                    return a.createdAt - b.createdAt;
                 });
 
             const walkinCountEl = document.getElementById('live-walkin-count');
@@ -5647,7 +5672,7 @@
                                     <span class="px-2.5 py-1 rounded-xl bg-brand-700 text-white font-black text-sm shrink-0">${escapeHtml(q.queueNumber)}</span>
                                     <div class="min-w-0">
                                         <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(srv.name)}</p>
-                                        <p class="text-[11px] text-slate-500">รอบ ${escapeHtml(q.bookingSlot || '-')}</p>
+                                        <p class="text-[11px] text-slate-500">${q.bookingDate && q.bookingDate !== todayStr ? `วันที่ ${escapeHtml(q.bookingDate)} • ` : 'วันนี้ • '}รอบ ${escapeHtml(q.bookingSlot || '-')}</p>
                                     </div>
                                 </div>
                                 <div class="shrink-0 text-right">
@@ -5780,28 +5805,36 @@
                 }).join('');
             }
 
-            // รายการจองล่วงหน้าวันนี้ที่ยังไม่เช็กอิน (เจ้าหน้าที่ช่วยเช็กอินกรณีจำเป็น)
+            // รายการจองล่วงหน้าที่ยังไม่เช็กอิน (แสดงทั้งวันนี้และวันนัดล่วงหน้า เพื่อไม่ให้ตกหล่นเมื่อสมาชิกจองข้ามวัน)
             const todayStr = getThaiTodayStr();
-            const bookedToday = appState.queues.filter(q => q.type === 'booking' && q.status === 'booked' && q.bookingDate === todayStr);
+            const bookedUpcoming = appState.queues
+                .filter(q => q.type === 'booking' && q.status === 'booked' && (!q.bookingDate || q.bookingDate >= todayStr))
+                .sort((a, b) => String(a.bookingDate || todayStr).localeCompare(String(b.bookingDate || todayStr)) || String(a.bookingSlot || '').localeCompare(String(b.bookingSlot || '')) || a.createdAt - b.createdAt);
             const bookedCountEl = document.getElementById('staff-booked-today-count');
             const bookedListEl = document.getElementById('staff-booked-today-list');
-            if (bookedCountEl) bookedCountEl.textContent = `${bookedToday.length} รายการ`;
+            if (bookedCountEl) bookedCountEl.textContent = `${bookedUpcoming.length} รายการ`;
             if (bookedListEl) {
-                if (bookedToday.length === 0) {
-                    bookedListEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">ไม่มีรายการจองวันนี้ที่รอเช็กอิน</p>';
+                if (bookedUpcoming.length === 0) {
+                    bookedListEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">ไม่มีรายการจองล่วงหน้าที่รอเช็กอิน</p>';
                 } else {
-                    bookedListEl.innerHTML = bookedToday.map(b => `
+                    bookedListEl.innerHTML = bookedUpcoming.map(b => {
+                        const isToday = !b.bookingDate || b.bookingDate === todayStr;
+                        return `
                         <div class="p-2.5 rounded-xl bg-brand-50/60 border border-brand-200 flex items-center justify-between gap-2 text-xs">
                             <div class="min-w-0">
-                                <span class="font-extrabold text-brand-800 mr-1.5">${escapeHtml(b.queueNumber)}</span>
-                                <span class="font-bold text-slate-800">${escapeHtml(b.memberName)} (${escapeHtml(b.memberId)})</span>
-                                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(b.bookingSlot)} • ${escapeHtml(SERVICE_INFO[b.serviceCode]?.name || b.serviceCode)}</p>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="font-extrabold text-brand-800">${escapeHtml(b.queueNumber)}</span>
+                                    <span class="font-bold text-slate-800 truncate">${escapeHtml(b.memberName)} (${escapeHtml(b.memberId)})</span>
+                                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isToday ? 'bg-emerald-100 text-emerald-800' : 'bg-brand-100 text-brand-900'}">${isToday ? 'วันนี้' : escapeHtml(b.bookingDate)}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(b.bookingSlot)} • ${escapeHtml(SERVICE_INFO[b.serviceCode]?.name || b.serviceCode)}</p>
                             </div>
                             <button onclick="checkInBooking('${escapeHtml(b.id)}', true)" class="px-2.5 py-1.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white text-[11px] font-bold shrink-0">
                                 ช่วยเช็กอิน
                             </button>
                         </div>
-                    `).join('');
+                    `;
+                    }).join('');
                 }
             }
         }
@@ -6075,8 +6108,12 @@
             document.getElementById('stat-avg-duration').innerHTML = `${avgMins} <span class="text-base font-normal">นาที</span>`;
 
             // ตารางสรุประยะเวลาการให้บริการรายเจ้าหน้าที่ + แดชบอร์ดผู้บริหาร + ตาราง Service Logs รายบุคคล
-            const filterMode = document.getElementById('admin-log-date-filter')?.value || 'TODAY';
-            const displayList = filterMode === 'TODAY' ? todayQueues : appState.queues;
+            const filterMode = document.getElementById('admin-log-date-filter')?.value || 'TODAY_AND_UPCOMING';
+            const displayList = filterMode === 'ALL'
+                ? appState.queues
+                : (filterMode === 'TODAY'
+                    ? todayQueues
+                    : appState.queues.filter(q => isQueueForDate(q, todayStr) || (q.type === 'booking' && q.bookingDate && q.bookingDate >= todayStr && q.status !== 'cancelled')));
 
             // --- Executive Analytics 1: Peak Hours (08:00 - 16:00) ---
             const peakChartEl = document.getElementById('exec-peak-hours-chart');
