@@ -228,11 +228,11 @@
         .tv-hero-label { font-size: clamp(0.65rem, 0.85vw, 1.15rem); }
         .tv-hero-queue-num { font-size: clamp(2.4rem, 4.8vw, 7.2rem); line-height: 1; }
         .tv-hero-counter-num { font-size: clamp(1.35rem, 2.5vw, 3.8rem); line-height: 1.1; }
-        .tv-counter-badge { font-size: clamp(0.68rem, 0.95vw, 1.35rem); }
-        .tv-counter-name { font-size: clamp(0.75rem, 1.12vw, 1.55rem); }
-        .tv-counter-status { font-size: clamp(0.62rem, 0.8vw, 1.1rem); }
-        .tv-counter-qnum { font-size: clamp(1.45rem, 2.6vw, 4rem); line-height: 1; }
-        .tv-counter-wait { font-size: clamp(0.65rem, 0.9vw, 1.25rem); }
+        .tv-counter-badge { font-size: clamp(0.68rem, 0.9vw, 1.25rem); }
+        .tv-counter-name { font-size: clamp(0.74rem, 1vw, 1.38rem); line-height: 1.25; }
+        .tv-counter-status { font-size: clamp(0.62rem, 0.78vw, 1.05rem); }
+        .tv-counter-qnum { font-size: clamp(1.3rem, 2.2vw, 3.4rem); line-height: 1; }
+        .tv-counter-wait { font-size: clamp(0.65rem, 0.85vw, 1.15rem); }
         .tv-promo-heading { font-size: clamp(1.25rem, 2.4vw, 3.5rem); line-height: 1.25; }
         .tv-promo-body { font-size: clamp(0.85rem, 1.25vw, 1.85rem); line-height: 1.55; }
         .tv-promo-highlight { font-size: clamp(0.78rem, 1.05vw, 1.5rem); }
@@ -1011,7 +1011,7 @@
             </div>
 
             <!-- หน้าจอ TV หลัก (Split-Screen ยืดหยุ่นตามขนาดจอ เต็มจอพอดีทีวี 16:9 / 4K / จอแนวตั้ง) -->
-            <div id="tv-board" class="tv-gradient text-white rounded-3xl shadow-2xl border border-brand-900/60">
+            <div id="tv-board" class="tv-gradient text-white rounded-3xl shadow-2xl border border-brand-900/60 select-none overflow-hidden">
                 <!-- ส่วนหัวจอทีวี -->
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/15 shrink-0">
                     <div class="flex items-center gap-3 min-w-0">
@@ -1166,6 +1166,30 @@
                             </div>
                         </div>
 
+                        <!-- แถบอัตราดอกเบี้ยเงินฝากและเงินกู้แสดงค้างไว้ใต้กรอบสื่อประชาสัมพันธ์ พร้อมวันที่มีผล -->
+                        <div id="tv-interest-rate-bar" class="bg-[#061D25]/95 border-t border-white/15 px-3.5 py-2.5 shrink-0 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span id="tv-rate-type-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[11px] sm:text-xs font-extrabold shrink-0">
+                                        <i class="fa-solid fa-coins"></i> อัตราดอกเบี้ยเงินฝาก (% ต่อปี)
+                                    </span>
+                                    <span id="tv-rate-effective-date" class="text-[11px] sm:text-xs text-brand-200 font-medium truncate">
+                                        มีผลตั้งแต่ -
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <div id="tv-rate-page-dots" class="flex items-center gap-1 mr-1"></div>
+                                    <button type="button" onclick="stepTvRatePage(-1)" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] flex items-center justify-center transition" title="หน้าก่อนหน้า">
+                                        <i class="fa-solid fa-chevron-left"></i>
+                                    </button>
+                                    <button type="button" onclick="stepTvRatePage(1)" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] flex items-center justify-center transition" title="หน้าถัดไป">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="tv-rate-items-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2"></div>
+                        </div>
+
                         <!-- แถบข้อความตัววิ่งด้านล่างพื้นที่สื่อ -->
                         <div class="bg-brand-950/95 border-t border-white/15 py-2 px-4 overflow-hidden shrink-0">
                             <p id="tv-marquee-text" class="animate-marquee tv-marquee-font font-medium text-amber-300">
@@ -1174,8 +1198,8 @@
                         </div>
                     </div>
 
-                    <!-- มุมแถบขวา: แสดงรายการคิวปัจจุบันและคิวทุกช่องบริการ (จัดสัดส่วนเต็มความสูงจอพอดี) -->
-                    <div class="flex flex-col min-h-0 gap-2.5 sm:gap-3">
+                    <!-- มุมแถบขวา: แสดงรายการคิวปัจจุบันและคิวทุกช่องบริการ (จัดสัดส่วนเต็มความสูงจอพอดี ไม่ล้นขอบ) -->
+                    <div class="flex flex-col min-h-0 min-w-0 gap-2.5 sm:gap-3">
                         <div id="tv-latest-call-box" class="bg-white/10 backdrop-blur border-2 border-amber-400/80 rounded-2xl px-4 py-3 sm:py-4 text-center shadow-lg shrink-0">
                             <span class="inline-block px-3 py-0.5 rounded-full bg-amber-400 text-brand-950 tv-hero-label font-extrabold uppercase tracking-wider mb-1">
                                 คิวที่กำลังเรียกให้บริการล่าสุด
@@ -1193,12 +1217,12 @@
                             </div>
                         </div>
 
-                        <div class="bg-black/25 rounded-2xl border border-white/15 p-3 sm:p-3.5 flex-1 min-h-0 flex flex-col">
+                        <div class="bg-black/25 rounded-2xl border border-white/15 p-3 sm:p-3.5 flex-1 min-h-0 min-w-0 overflow-hidden flex flex-col">
                             <div class="flex items-center justify-between tv-hero-label font-bold text-brand-200 pb-2 mb-2 border-b border-white/10 px-1 shrink-0">
                                 <span>ช่องบริการ / ฝ่ายงาน</span>
                                 <span>คิวปัจจุบัน (รอ)</span>
                             </div>
-                            <div id="tv-counters-grid" class="grid grid-rows-5 gap-2 flex-1 min-h-0"></div>
+                            <div id="tv-counters-grid" class="grid grid-rows-5 gap-2 flex-1 min-h-0 min-w-0"></div>
                         </div>
                     </div>
                 </div>
@@ -1485,6 +1509,101 @@
                             </button>
                         </div>
                         <span class="text-[11px] text-slate-500">ลิงก์เปิดจาก LINE LIFF/Rich Menu: <code class="bg-brand-50 text-brand-900 px-1.5 py-0.5 rounded">?mode=member&amp;lineUserId=Uxxxx</code></span>
+                    </div>
+                </div>
+
+                <!-- 1.8 แผงตั้งค่าอัตราดอกเบี้ยเงินฝากและเงินกู้บนหน้าจอทีวี -->
+                <div id="admin-interest-rates-panel" class="bg-white rounded-3xl shadow-sm border border-brand-200 p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-percent text-brand-800"></i> จัดการอัตราดอกเบี้ยเงินฝาก &amp; เงินกู้ (แสดงใต้กรอบสื่อบนจอทีวี)
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">เพิ่มเติม แก้ไข ลบรายการ และระบุวันที่มีผลบังคับใช้ได้ทันที ซิงก์แสดงบนจอทีวีทุกเครื่องแบบเรียลไทม์</p>
+                        </div>
+                        <span id="admin-rate-count-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-100 text-brand-900 shrink-0">
+                            0 รายการ
+                        </span>
+                    </div>
+
+                    <!-- ตั้งค่าการแสดงผลและวันที่มีผล -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end p-4 rounded-2xl bg-brand-50/70 border border-brand-200/70">
+                        <div class="md:col-span-5">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่มีผลบังคับใช้ (แสดงบนจอทีวี)</label>
+                            <div class="flex gap-1.5">
+                                <input type="text" id="rate-effective-date" placeholder="เช่น 13 ธันวาคม 2569" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold">
+                                <button type="button" onclick="fillTodayEffectiveDate()" class="px-2.5 py-2 rounded-xl bg-white hover:bg-brand-100 text-brand-900 border border-brand-200 text-[11px] font-bold shrink-0">
+                                    ใช้วันนี้
+                                </button>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">สลับหน้าทุก (วินาที)</label>
+                            <input type="number" id="rate-rotate-sec" min="4" max="60" value="8" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-center">
+                        </div>
+                        <div class="md:col-span-3 flex items-center pb-2">
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-brand-900">
+                                <input type="checkbox" id="rate-show-on-tv" checked class="rounded accent-[#0F3D4C]">
+                                แสดงแถบดอกเบี้ยบนจอทีวี
+                            </label>
+                        </div>
+                        <div class="md:col-span-2">
+                            <button type="button" onclick="saveInterestRateSettings()" class="w-full py-2 px-3 rounded-xl bg-brand-900 hover:bg-brand-950 text-white text-xs font-bold shadow-sm transition">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึก
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ฟอร์มเพิ่มรายการอัตราดอกเบี้ยใหม่ -->
+                    <form id="admin-add-rate-form" onsubmit="handleAddInterestRate(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">ประเภทหลัก</label>
+                            <select id="new-rate-type" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                                <option value="deposit">เงินฝาก</option>
+                                <option value="loan">เงินกู้</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">หมวดหมู่ย่อย</label>
+                            <input type="text" id="new-rate-group" required list="rate-group-presets" placeholder="เช่น เงินฝากออมทรัพย์, เงินกู้สามัญ" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                            <datalist id="rate-group-presets">
+                                <option value="เงินฝากออมทรัพย์"></option>
+                                <option value="เงินฝากออมทรัพย์พิเศษ"></option>
+                                <option value="เงินฝากสะสมทรัพย์"></option>
+                                <option value="เงินกู้สามัญ"></option>
+                                <option value="เงินกู้พิเศษ"></option>
+                                <option value="เงินกู้ฉุกเฉิน"></option>
+                            </datalist>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อรายการ</label>
+                            <input type="text" id="new-rate-name" required placeholder="เช่น ออมทรัพย์ทั่วไป, ยานพาหนะ" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">อัตรา (% ต่อปี)</label>
+                            <input type="number" id="new-rate-value" required step="0.01" min="0" max="50" placeholder="เช่น 4.25" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="submit" class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                                <i class="fa-solid fa-plus mr-1"></i> เพิ่มรายการ
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- ตารางแก้ไข/ลบรายการอัตราดอกเบี้ย -->
+                    <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-200 rounded-2xl">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-500">
+                                <tr>
+                                    <th class="py-2.5 px-3">ประเภท</th>
+                                    <th class="py-2.5 px-3">หมวดหมู่ย่อย</th>
+                                    <th class="py-2.5 px-3">ชื่อรายการ</th>
+                                    <th class="py-2.5 px-3 w-28">อัตรา (%)</th>
+                                    <th class="py-2.5 px-3 text-right">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-interest-rates-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
                     </div>
                 </div>
 
@@ -2270,6 +2389,44 @@
             };
         }
 
+        function formatThaiDateLong(dateObj = new Date()) {
+            try {
+                return dateObj.toLocaleDateString('th-TH', {
+                    timeZone: 'Asia/Bangkok',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+            } catch (e) {
+                return getThaiTodayStr();
+            }
+        }
+
+        function createDefaultInterestRates() {
+            return {
+                showOnTv: true,
+                effectiveDate: formatThaiDateLong(new Date()),
+                rotateSec: 8,
+                items: [
+                    // ฝั่งเงินฝาก
+                    { id: 'rate-dep-1', type: 'deposit', group: 'เงินฝากออมทรัพย์', name: 'ออมทรัพย์ทั่วไป', rate: '1.25' },
+                    { id: 'rate-dep-2', type: 'deposit', group: 'เงินฝากออมทรัพย์', name: 'ออมทรัพย์ ATM', rate: '0.75' },
+                    { id: 'rate-dep-3', type: 'deposit', group: 'เงินฝากออมทรัพย์', name: 'ออมทรัพย์เพื่อการหักชำระ', rate: '1.25' },
+                    { id: 'rate-dep-4', type: 'deposit', group: 'เงินฝากออมทรัพย์พิเศษ', name: 'ออมทรัพย์ พิเศษ', rate: '2.25' },
+                    { id: 'rate-dep-5', type: 'deposit', group: 'เงินฝากสะสมทรัพย์', name: 'สะสมทรัพย์ 24 เดือน', rate: '3.25' },
+                    // ฝั่งเงินกู้
+                    { id: 'rate-loan-1', type: 'loan', group: 'เงินกู้สามัญ', name: 'ทั่วไป', rate: '5.70' },
+                    { id: 'rate-loan-2', type: 'loan', group: 'เงินกู้สามัญ', name: 'ยานพาหนะ', rate: '4.25' },
+                    { id: 'rate-loan-3', type: 'loan', group: 'เงินกู้สามัญ', name: 'เอนกประสงค์', rate: '5.40' },
+                    { id: 'rate-loan-4', type: 'loan', group: 'เงินกู้สามัญ', name: 'สมาชิกสมทบ', rate: '5.40' },
+                    { id: 'rate-loan-5', type: 'loan', group: 'เงินกู้พิเศษ', name: 'เพื่อซื้อที่ดินหรือเคหะสงเคราะห์', rate: '4.20' },
+                    { id: 'rate-loan-6', type: 'loan', group: 'เงินกู้พิเศษ', name: 'เพื่อการลงทุนประกอบอาชีพ', rate: '4.20' },
+                    { id: 'rate-loan-7', type: 'loan', group: 'เงินกู้ฉุกเฉิน', name: 'กู้เพื่อเหตุฉุกเฉิน', rate: '4.00' },
+                    { id: 'rate-loan-8', type: 'loan', group: 'เงินกู้ฉุกเฉิน', name: 'สบายใจ ATM', rate: '5.00' }
+                ]
+            };
+        }
+
         function createDefaultLineSettings() {
             return {
                 enabled: false,
@@ -2289,6 +2446,7 @@
                 meta: { lastResetDate: todayStr },
                 locationSettings: createDefaultLocationSettings(),
                 lineSettings: createDefaultLineSettings(),
+                interestRates: createDefaultInterestRates(),
                 auditLogs: [
                     { id: 'aud-init', timestamp: now - 3600000, actor: 'ผู้ดูแลระบบสหกรณ์ฯ (Admin)', action: 'เริ่มต้นระบบ', detail: 'โหลดข้อมูลเริ่มต้นและเปิดใช้งานระบบบริหารจัดการคิวออนไลน์' }
                 ],
@@ -2345,6 +2503,18 @@
             state.meta = state.meta || { lastResetDate: getThaiTodayStr() };
             state.locationSettings = { ...createDefaultLocationSettings(), ...(state.locationSettings || {}) };
             state.lineSettings = { ...createDefaultLineSettings(), ...(state.lineSettings || {}) };
+            const defaultRates = createDefaultInterestRates();
+            if (!state.interestRates) {
+                state.interestRates = defaultRates;
+            } else {
+                const items = normalizeObjectToArray(state.interestRates.items);
+                state.interestRates = {
+                    showOnTv: state.interestRates.showOnTv !== false,
+                    effectiveDate: state.interestRates.effectiveDate || defaultRates.effectiveDate,
+                    rotateSec: Math.max(4, Number(state.interestRates.rotateSec) || 8),
+                    items: items.length > 0 ? items : defaultRates.items
+                };
+            }
             state.auditLogs = normalizeObjectToArray(state.auditLogs);
             state.sequences = { A: 0, B: 0, C: 0, D: 0, E: 0, ...(state.sequences || {}) };
 
@@ -2495,6 +2665,7 @@
                 meta: state.meta || { lastResetDate: getThaiTodayStr() },
                 locationSettings: state.locationSettings || createDefaultLocationSettings(),
                 lineSettings: state.lineSettings || createDefaultLineSettings(),
+                interestRates: state.interestRates || createDefaultInterestRates(),
                 bookingSettings: state.bookingSettings,
                 tvMediaSettings: state.tvMediaSettings,
                 sequences: state.sequences || { A: 0, B: 0, C: 0, D: 0, E: 0 },
@@ -2708,6 +2879,305 @@
                 await firebaseRootRef.child('lineSettings').set(settings);
             } else {
                 saveLocalAndBroadcast();
+            }
+        }
+
+        async function dbSaveInterestRates(settings) {
+            appState.interestRates = settings;
+            if (firebaseRootRef) {
+                await firebaseRootRef.child('interestRates').set(settings);
+            } else {
+                saveLocalAndBroadcast();
+            }
+        }
+
+        // =========================================================================
+        // ระบบจัดการและแสดงผลอัตราดอกเบี้ยเงินฝาก-เงินกู้บนจอทีวี (Admin CRUD + TV Bar)
+        // =========================================================================
+        let tvRatePageIdx = 0;
+        let tvRateRotationTimer = null;
+
+        function fillTodayEffectiveDate() {
+            const el = document.getElementById('rate-effective-date');
+            if (el) el.value = formatThaiDateLong(new Date());
+        }
+
+        async function saveInterestRateSettings() {
+            const user = getCurrentLoggedUser();
+            if (!user || user.role !== 'admin') {
+                showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่แก้ไขอัตราดอกเบี้ยได้', 'error');
+                return;
+            }
+            const curr = appState.interestRates || createDefaultInterestRates();
+            const effectiveDate = (document.getElementById('rate-effective-date')?.value || '').trim() || formatThaiDateLong(new Date());
+            const rotateSec = Math.max(4, Math.min(60, parseInt(document.getElementById('rate-rotate-sec')?.value, 10) || 8));
+            const showOnTv = !!document.getElementById('rate-show-on-tv')?.checked;
+
+            await dbSaveInterestRates({ ...curr, effectiveDate, rotateSec, showOnTv });
+            await recordAuditLog('ตั้งค่าอัตราดอกเบี้ยจอทีวี', `มีผลตั้งแต่ ${effectiveDate} | แสดงบนทีวี: ${showOnTv ? 'เปิด' : 'ปิด'} | สลับทุก ${rotateSec} วิ.`);
+            if (currentMainView === 'tv') startTvRateRotation();
+            showToast('บันทึกการตั้งค่าอัตราดอกเบี้ยและวันที่มีผลเรียบร้อยแล้ว', 'success');
+        }
+
+        async function handleAddInterestRate(e) {
+            e.preventDefault();
+            const user = getCurrentLoggedUser();
+            if (!user || user.role !== 'admin') {
+                showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่เพิ่มรายการได้', 'error');
+                return;
+            }
+            const type = document.getElementById('new-rate-type').value === 'loan' ? 'loan' : 'deposit';
+            const group = document.getElementById('new-rate-group').value.trim();
+            const name = document.getElementById('new-rate-name').value.trim();
+            const rawVal = parseFloat(document.getElementById('new-rate-value').value);
+            if (!group || !name || Number.isNaN(rawVal) || rawVal < 0) {
+                showToast('กรุณากรอกข้อมูลหมวดหมู่ ชื่อรายการ และอัตราดอกเบี้ยให้ครบถ้วน', 'error');
+                return;
+            }
+            const rateStr = rawVal.toFixed(2);
+            const curr = appState.interestRates || createDefaultInterestRates();
+            const nextItems = [
+                ...(curr.items || []),
+                { id: 'rate-' + Date.now() + '-' + Math.floor(Math.random() * 1000), type, group, name, rate: rateStr }
+            ];
+            await dbSaveInterestRates({ ...curr, items: nextItems });
+            await recordAuditLog('เพิ่มรายการอัตราดอกเบี้ย', `[${type === 'deposit' ? 'เงินฝาก' : 'เงินกู้'}] ${group} - ${name}: ${rateStr}%`);
+            e.target.reset();
+            showToast(`เพิ่มรายการ "${name}" (${rateStr}%) เรียบร้อยแล้ว`, 'success');
+        }
+
+        async function updateInterestRateItem(rateId) {
+            const user = getCurrentLoggedUser();
+            if (!user || user.role !== 'admin') return;
+            const groupEl = document.getElementById(`rate-edit-group-${rateId}`);
+            const nameEl = document.getElementById(`rate-edit-name-${rateId}`);
+            const valEl = document.getElementById(`rate-edit-val-${rateId}`);
+            if (!groupEl || !nameEl || !valEl) return;
+
+            const group = groupEl.value.trim();
+            const name = nameEl.value.trim();
+            const rawVal = parseFloat(valEl.value);
+            if (!group || !name || Number.isNaN(rawVal) || rawVal < 0) {
+                showToast('กรุณากรอกชื่อและตัวเลขอัตราดอกเบี้ยให้ถูกต้อง', 'error');
+                return;
+            }
+            const rateStr = rawVal.toFixed(2);
+            const curr = appState.interestRates || createDefaultInterestRates();
+            const nextItems = (curr.items || []).map(item =>
+                item.id === rateId ? { ...item, group, name, rate: rateStr } : item
+            );
+            await dbSaveInterestRates({ ...curr, items: nextItems });
+            await recordAuditLog('แก้ไขอัตราดอกเบี้ย', `${group} - ${name} -> ${rateStr}%`);
+            showToast(`บันทึกอัตรา "${name}" เป็น ${rateStr}% แล้ว`, 'success');
+        }
+
+        async function deleteInterestRateItem(rateId) {
+            const user = getCurrentLoggedUser();
+            if (!user || user.role !== 'admin') return;
+            const curr = appState.interestRates || createDefaultInterestRates();
+            const target = (curr.items || []).find(i => i.id === rateId);
+            if (!target) return;
+            const ok = await showConfirmPopup({
+                type: 'error',
+                category: 'จัดการอัตราดอกเบี้ย',
+                title: `ยืนยันการลบรายการ "${target.name}" ?`,
+                message: `หมวด: ${target.group} (${target.rate}% ต่อปี)\nรายการนี้จะถูกนำออกจากแถบอัตราดอกเบี้ยบนจอทีวีทันที`,
+                confirmText: 'ยืนยันลบรายการ',
+                cancelText: 'ยกเลิก'
+            });
+            if (!ok) return;
+            const nextItems = (curr.items || []).filter(i => i.id !== rateId);
+            await dbSaveInterestRates({ ...curr, items: nextItems });
+            await recordAuditLog('ลบรายการอัตราดอกเบี้ย', `${target.group} - ${target.name} (${target.rate}%)`);
+            showToast(`ลบรายการ "${target.name}" เรียบร้อยแล้ว`, 'warning');
+        }
+
+        function splitBalancedChunks(arr, maxPerPage = 4) {
+            if (!arr || arr.length === 0) return [];
+            const pageCount = Math.ceil(arr.length / maxPerPage);
+            const chunks = [];
+            let start = 0;
+            for (let p = 0; p < pageCount; p++) {
+                const remainItems = arr.length - start;
+                const remainPages = pageCount - p;
+                const size = Math.ceil(remainItems / remainPages);
+                chunks.push(arr.slice(start, start + size));
+                start += size;
+            }
+            return chunks;
+        }
+
+        function buildTvRatePages() {
+            const cfg = appState.interestRates || createDefaultInterestRates();
+            const items = cfg.items || [];
+            const deposits = items.filter(i => i.type === 'deposit');
+            const loans = items.filter(i => i.type === 'loan');
+            const pages = [];
+
+            const depChunks = splitBalancedChunks(deposits, 4);
+            depChunks.forEach((chunk, idx) => {
+                pages.push({
+                    type: 'deposit',
+                    title: depChunks.length > 1
+                        ? `อัตราดอกเบี้ยเงินฝาก (% ต่อปี) — หน้า ${idx + 1}/${depChunks.length}`
+                        : 'อัตราดอกเบี้ยเงินฝาก (% ต่อปี)',
+                    items: chunk
+                });
+            });
+
+            const loanChunks = splitBalancedChunks(loans, 4);
+            loanChunks.forEach((chunk, idx) => {
+                pages.push({
+                    type: 'loan',
+                    title: loanChunks.length > 1
+                        ? `อัตราดอกเบี้ยเงินกู้ (% ต่อปี) — หน้า ${idx + 1}/${loanChunks.length}`
+                        : 'อัตราดอกเบี้ยเงินกู้ (% ต่อปี)',
+                    items: chunk
+                });
+            });
+            return pages;
+        }
+
+        function renderTvInterestRates() {
+            const bar = document.getElementById('tv-interest-rate-bar');
+            if (!bar) return;
+            const cfg = appState.interestRates || createDefaultInterestRates();
+            const pages = buildTvRatePages();
+            if (!cfg.showOnTv || pages.length === 0) {
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+
+            if (tvRatePageIdx >= pages.length) tvRatePageIdx = 0;
+            const page = pages[tvRatePageIdx];
+            const isDeposit = page.type === 'deposit';
+
+            const badgeEl = document.getElementById('tv-rate-type-badge');
+            const effEl = document.getElementById('tv-rate-effective-date');
+            const dotsEl = document.getElementById('tv-rate-page-dots');
+            const gridEl = document.getElementById('tv-rate-items-grid');
+
+            if (badgeEl) {
+                badgeEl.className = isDeposit
+                    ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/45 text-emerald-200 text-xs sm:text-sm font-extrabold shrink-0'
+                    : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/45 text-amber-200 text-xs sm:text-sm font-extrabold shrink-0';
+                badgeEl.innerHTML = `<i class="fa-solid ${isDeposit ? 'fa-piggy-bank' : 'fa-hand-holding-dollar'}"></i> ${escapeHtml(page.title)}`;
+            }
+            if (effEl) {
+                effEl.textContent = `มีผลตั้งแต่วันที่ ${cfg.effectiveDate || formatThaiDateLong(new Date())}`;
+            }
+            if (dotsEl) {
+                dotsEl.innerHTML = pages.map((_, idx) => `
+                    <span class="h-2 rounded-full transition-all ${idx === tvRatePageIdx ? (isDeposit ? 'w-5 bg-emerald-400' : 'w-5 bg-amber-400') : 'w-2 bg-white/25'}"></span>
+                `).join('');
+            }
+            if (gridEl) {
+                // ล็อกขนาดเป็น 2 คอลัมน์ x 2 แถว (4 ช่องคงที่ทุกหน้า) แม้หน้าจะมี 1-3 รายการ เพื่อให้ความสูงคงที่ไม่กระตุกเมื่อสลับหน้า
+                gridEl.className = 'grid grid-cols-1 sm:grid-cols-2 sm:grid-rows-2 gap-2';
+                const slots = [...page.items];
+                while (slots.length < 4) slots.push(null);
+                gridEl.innerHTML = slots.map(item => {
+                    if (!item) {
+                        return `
+                            <div aria-hidden="true" class="hidden sm:flex px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.06] items-center justify-between gap-3 opacity-0 pointer-events-none select-none">
+                                <div class="min-w-0 flex-1">
+                                    <span class="block text-[11px] sm:text-xs leading-snug">&nbsp;</span>
+                                    <span class="block text-xs sm:text-sm xl:text-base leading-snug mt-0.5">&nbsp;</span>
+                                </div>
+                                <span class="font-mono text-base sm:text-lg xl:text-xl px-2.5 py-1">0.00%</span>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="px-3.5 py-2.5 rounded-xl bg-white/[0.09] border border-white/15 flex items-center justify-between gap-3">
+                            <div class="min-w-0 flex-1">
+                                <span class="block text-[11px] sm:text-xs font-semibold ${isDeposit ? 'text-emerald-300' : 'text-amber-300'} leading-snug break-words">${escapeHtml(item.group)}</span>
+                                <span class="block text-xs sm:text-sm xl:text-base font-bold text-white leading-snug break-words mt-0.5">${escapeHtml(item.name)}</span>
+                            </div>
+                            <span class="font-mono font-black text-base sm:text-lg xl:text-xl ${isDeposit ? 'text-emerald-300' : 'text-amber-300'} bg-black/30 px-2.5 py-1 rounded-lg border border-white/10 shrink-0">${escapeHtml(item.rate)}%</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function stepTvRatePage(dir = 1) {
+            const pages = buildTvRatePages();
+            if (pages.length <= 1) return;
+            tvRatePageIdx = (tvRatePageIdx + dir + pages.length) % pages.length;
+            renderTvInterestRates();
+        }
+
+        function startTvRateRotation() {
+            stopTvRateRotation();
+            const cfg = appState.interestRates || createDefaultInterestRates();
+            const sec = Math.max(4, Number(cfg.rotateSec) || 8);
+            tvRateRotationTimer = setInterval(() => {
+                if (currentMainView !== 'tv') return;
+                stepTvRatePage(1);
+            }, sec * 1000);
+        }
+
+        function stopTvRateRotation() {
+            if (tvRateRotationTimer) {
+                clearInterval(tvRateRotationTimer);
+                tvRateRotationTimer = null;
+            }
+        }
+
+        function renderAdminInterestRates() {
+            const cfg = appState.interestRates || createDefaultInterestRates();
+            const panel = document.getElementById('admin-interest-rates-panel');
+            const items = cfg.items || [];
+
+            const countBadge = document.getElementById('admin-rate-count-badge');
+            if (countBadge) {
+                const depCount = items.filter(i => i.type === 'deposit').length;
+                const loanCount = items.filter(i => i.type === 'loan').length;
+                countBadge.textContent = `เงินฝาก ${depCount} • เงินกู้ ${loanCount} รายการ`;
+            }
+
+            if (panel && !panel.contains(document.activeElement)) {
+                const effEl = document.getElementById('rate-effective-date');
+                const rotEl = document.getElementById('rate-rotate-sec');
+                const showCb = document.getElementById('rate-show-on-tv');
+                if (effEl) effEl.value = cfg.effectiveDate || formatThaiDateLong(new Date());
+                if (rotEl) rotEl.value = cfg.rotateSec || 8;
+                if (showCb) showCb.checked = cfg.showOnTv !== false;
+
+                const tbody = document.getElementById('admin-interest-rates-tbody');
+                if (tbody) {
+                    if (items.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-slate-400">ยังไม่มีรายการอัตราดอกเบี้ย</td></tr>';
+                    } else {
+                        tbody.innerHTML = items.map(item => {
+                            const isDep = item.type === 'deposit';
+                            return `
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-2 px-3 whitespace-nowrap">
+                                        <span class="px-2 py-0.5 rounded-full font-bold text-[11px] ${isDep ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                            ${isDep ? 'เงินฝาก' : 'เงินกู้'}
+                                        </span>
+                                    </td>
+                                    <td class="py-2 px-3">
+                                        <input type="text" id="rate-edit-group-${escapeHtml(item.id)}" value="${escapeHtml(item.group)}" class="w-full px-2 py-1 rounded-lg border border-slate-200 text-xs">
+                                    </td>
+                                    <td class="py-2 px-3">
+                                        <input type="text" id="rate-edit-name-${escapeHtml(item.id)}" value="${escapeHtml(item.name)}" class="w-full px-2 py-1 rounded-lg border border-slate-200 text-xs font-semibold">
+                                    </td>
+                                    <td class="py-2 px-3">
+                                        <input type="number" step="0.01" min="0" max="50" id="rate-edit-val-${escapeHtml(item.id)}" value="${escapeHtml(item.rate)}" class="w-24 px-2 py-1 rounded-lg border border-slate-200 text-xs font-mono font-bold text-right">
+                                    </td>
+                                    <td class="py-2 px-3 text-right whitespace-nowrap space-x-1">
+                                        <button type="button" onclick="updateInterestRateItem('${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-lg bg-brand-900 hover:bg-brand-950 text-white font-bold">บันทึก</button>
+                                        <button type="button" onclick="deleteInterestRateItem('${escapeHtml(item.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold">ลบ</button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('');
+                    }
+                }
             }
         }
 
@@ -3920,10 +4390,13 @@
                     if (unlockBar) unlockBar.classList.remove('hidden');
                 }
                 renderTvPromoSlide();
+                renderTvInterestRates();
                 startPromoSlideRotation();
+                startTvRateRotation();
                 updateTvFullscreenButtonUI();
             } else {
                 stopPromoSlideRotation();
+                stopTvRateRotation();
             }
             renderAllViews();
         }
@@ -6331,27 +6804,29 @@
                 const isLatestCalling = q && latest && latest.queueId === q.id && (Date.now() - latest.timestamp < 15000);
 
                 return `
-                    <div class="h-full px-3.5 sm:px-4 py-2 rounded-2xl border ${isLatestCalling ? 'tv-calling-flash' : 'bg-white/10 border-white/15'} flex items-center justify-between gap-2 min-h-0">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2">
+                    <div class="w-full h-full px-3 sm:px-3.5 py-2 rounded-2xl border ${isLatestCalling ? 'tv-calling-flash' : 'bg-white/10 border-white/15'} flex items-center justify-between gap-3 min-h-0 min-w-0 overflow-hidden">
+                        <div class="min-w-0 flex-1 flex flex-col justify-center">
+                            <div class="flex items-start gap-2 min-w-0">
                                 <span class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-brand-950 font-extrabold tv-counter-badge shrink-0">ช่อง ${cid}</span>
-                                <span class="tv-counter-name font-bold text-white truncate">${escapeHtml(srv.name)}</span>
+                                <span class="tv-counter-name font-bold text-white break-words min-w-0">${escapeHtml(srv.name)}</span>
                             </div>
                             <span class="tv-counter-status ${q ? 'text-sky-300' : 'text-white/50'} block mt-0.5">
                                 ${q ? 'กำลังให้บริการ' : 'พร้อมให้บริการ'}
                             </span>
                         </div>
-                        <div class="text-right shrink-0 flex items-center gap-2.5 sm:gap-3">
+                        <div class="text-right shrink-0 flex items-center gap-2 whitespace-nowrap">
                             <span class="tv-counter-qnum font-black ${q ? 'text-amber-300' : 'text-white/30'} tracking-wider">
                                 ${q ? escapeHtml(q.queueNumber) : '---'}
                             </span>
-                            <span class="tv-counter-wait px-2.5 py-0.5 rounded-full bg-black/35 text-brand-200 border border-white/10">
+                            <span class="tv-counter-wait px-2.5 py-0.5 rounded-full bg-black/35 text-brand-200 border border-white/10 shrink-0">
                                 รอ ${waitingCount}
                             </span>
                         </div>
                     </div>
                 `;
             }).join('');
+
+            renderTvInterestRates();
         }
 
         function renderAdminView() {
@@ -6407,6 +6882,7 @@
             }
 
             // ซิงก์แผงตั้งค่า LINE OA (ไม่เขียนทับขณะกำลังพิมพ์)
+            renderAdminInterestRates();
             const lineCfg = appState.lineSettings || createDefaultLineSettings();
             const linePanel = document.getElementById('admin-line-settings-panel');
             if (linePanel && !linePanel.contains(document.activeElement)) {
