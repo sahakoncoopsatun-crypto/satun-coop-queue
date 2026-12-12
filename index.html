@@ -330,6 +330,17 @@
                 </div>
             </div>
 
+            <!-- แถบแจ้งสถานะโหมดจำลองพิกัด GPS ณ สหกรณ์ฯ (เฉพาะเครื่องผู้ทดสอบที่เปิดโหมดจำลอง) -->
+            <div id="sim-gps-active-banner" class="hidden rounded-2xl bg-sky-50 border border-sky-300 text-sky-900 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-satellite-dish text-sky-600 animate-pulse"></i>
+                    <span>โหมดทดสอบทำงานอยู่: กำลังจำลองพิกัด GPS ณ หน้าสหกรณ์ฯ (ห่าง 15 เมตร) — ทดลองกดรับบัตรคิวหน้างาน (Walk-in) และกดเช็กอินคิวจองได้จริง</span>
+                </span>
+                <button type="button" onclick="toggleSimulatedGpsAtCoop(false)" class="px-3 py-1 rounded-lg bg-white hover:bg-sky-100 text-sky-800 border border-sky-300 font-bold transition shrink-0">
+                    ปิดโหมดจำลอง GPS
+                </button>
+            </div>
+
             <!-- แถบเปิดแจ้งเตือนคิวผ่านเบราว์เซอร์ (เสียง + สั่น + ป๊อปอัปไม่ต้องใช้ LINE) -->
             <div id="member-browser-notify-bar" class="rounded-2xl bg-brand-50 border border-brand-200/80 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -1282,45 +1293,55 @@
                     </div>
                 </div>
 
-                <!-- 0.5 ศูนย์จำลองข้อมูลและทดสอบระบบแจ้งเตือนครบวงจร (สำหรับ Admin ทดสอบ/สาธิต) -->
+                <!-- 0.5 ศูนย์จำลองข้อมูลและทดสอบระบบครบวงจร (รวมพิกัด GPS เช็กอิน แจ้งเตือน จอทีวี และประเมินดาว) -->
                 <div id="admin-simulator-panel" class="bg-white rounded-3xl shadow-sm border border-brand-200 p-5 sm:p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                         <div>
                             <h3 class="text-sm sm:text-base font-bold text-brand-900 flex items-center gap-2">
-                                <i class="fa-solid fa-flask-vial text-brand-700"></i> โหมดจำลองข้อมูลและทดสอบระบบแจ้งเตือนครบวงจร
+                                <i class="fa-solid fa-flask-vial text-brand-700"></i> โหมดจำลองทั้งระบบ (GPS รับคิว / เช็กอิน / แจ้งเตือน / เรียกคิว / ประเมินดาว)
                             </h3>
-                            <p class="text-xs text-slate-500 mt-0.5">สร้างคิวจำลอง (<code class="bg-brand-50 text-brand-900 px-1 rounded">A099</code> Walk-in และ <code class="bg-brand-50 text-brand-900 px-1 rounded">D099</code> จองออนไลน์) เพื่อทดสอบ Pop-up, เสียงกระดิ่ง, สั่น, แจ้งเตือนเบราว์เซอร์ และแบบประเมินดาวได้ใน 1 คลิก</p>
+                            <p class="text-xs text-slate-500 mt-0.5">ทดสอบได้ครบทุกขั้นตอนแม้ไม่ได้อยู่หน้าสหกรณ์ฯ ด้วยคิวจำลอง <code class="bg-brand-50 text-brand-900 px-1 rounded">A099</code> (Walk-in) และ <code class="bg-brand-50 text-brand-900 px-1 rounded">D099</code> (จองออนไลน์) + จำลองพิกัด GPS เฉพาะเครื่องนี้</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <button type="button" onclick="runFullNotificationAutoDemo()" class="px-4 py-2 rounded-xl coop-gradient hover:opacity-95 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
-                                <i class="fa-solid fa-play"></i> เล่นจำลองอัตโนมัติครบ 4 จังหวะ
+                            <button type="button" id="sim-gps-toggle-btn" onclick="toggleSimulatedGpsAtCoop()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-bold flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-location-crosshairs"></i> จำลอง GPS หน้าสหกรณ์ฯ: ปิด
                             </button>
-                            <button type="button" onclick="cleanupSimulatedQueues()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1 transition">
-                                <i class="fa-solid fa-broom"></i> ล้างคิวจำลอง
+                            <button type="button" onclick="runFullNotificationAutoDemo()" class="px-4 py-2 rounded-xl coop-gradient hover:opacity-95 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-play"></i> เล่นจำลองครบทั้งระบบ (6 จังหวะ)
+                            </button>
+                            <button type="button" onclick="cleanupSimulatedQueues()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-broom"></i> ล้างเฉพาะคิวจำลอง
+                            </button>
+                            <button type="button" onclick="resetToCleanProductionSystem()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-rotate-left"></i> คืนค่าระบบ (ลบข้อมูลจำลองทั้งหมด)
                             </button>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5">
                         <button type="button" onclick="simulateSetupTestScenario()" class="p-3 rounded-2xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-left transition space-y-1">
-                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-900"><i class="fa-solid fa-database text-brand-700"></i> 1. สร้างชุดข้อมูลจำลอง</span>
-                            <p class="text-[11px] text-slate-500">สร้างคิวรอ A097–A099 + คิวจองวันนี้ D099 และผูกบนเครื่องนี้</p>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-900"><i class="fa-solid fa-database text-brand-700"></i> 1. สร้างชุดจำลอง + GPS</span>
+                            <p class="text-[11px] text-slate-500">สร้าง A097–A099 + D099 และเปิดจำลอง GPS 15 ม.</p>
                         </button>
                         <button type="button" onclick="simulateNotifyEvent('checkin')" class="p-3 rounded-2xl bg-rose-50/80 hover:bg-rose-100/80 border border-rose-200 text-left transition space-y-1">
                             <span class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-800"><i class="fa-solid fa-triangle-exclamation text-rose-600"></i> 2. เตือนเช็กอิน (แดง)</span>
-                            <p class="text-[11px] text-rose-700/80">จำลองแจ้งเตือน "อย่าลืมเช็กอิน!" สำหรับคิวจอง D099</p>
+                            <p class="text-[11px] text-rose-700/80">แจ้งเตือน "อย่าลืมเช็กอิน!" สำหรับคิวจอง D099</p>
+                        </button>
+                        <button type="button" onclick="simulateNotifyEvent('checkin_done')" class="p-3 rounded-2xl bg-emerald-50/80 hover:bg-emerald-100/80 border border-emerald-200 text-left transition space-y-1">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900"><i class="fa-solid fa-location-dot text-emerald-600"></i> 3. จำลองเช็กอิน D099</span>
+                            <p class="text-[11px] text-emerald-800/80">เช็กอินด้วย GPS 15 ม. → เข้าคิวรอช่อง 4 + Pop-up เขียว</p>
                         </button>
                         <button type="button" onclick="simulateNotifyEvent('nearturn')" class="p-3 rounded-2xl bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200 text-left transition space-y-1">
-                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900"><i class="fa-solid fa-hourglass-half text-amber-600"></i> 3. ใกล้ถึงคิว (ส้ม)</span>
-                            <p class="text-[11px] text-amber-800/80">จำลองเหลืออีก 2 คิว (A099) + เสียงกระดิ่ง + ป๊อปอัป</p>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900"><i class="fa-solid fa-hourglass-half text-amber-600"></i> 4. ใกล้ถึงคิว (ส้ม)</span>
+                            <p class="text-[11px] text-amber-800/80">แจ้งเตือนเหลืออีก 2 คิว (A099) + เสียงกระดิ่ง + สั่น</p>
                         </button>
                         <button type="button" onclick="simulateNotifyEvent('calling')" class="p-3 rounded-2xl bg-brand-50 hover:bg-brand-100 border border-brand-300 text-left transition space-y-1">
-                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-900"><i class="fa-solid fa-bell text-brand-800"></i> 4. ถึงคิวแล้ว! (น้ำเงินเขียว)</span>
-                            <p class="text-[11px] text-slate-600">เรียกคิว A099 เข้าช่อง 1 + Pop-up กลางจอ + เสียงประกาศ</p>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-900"><i class="fa-solid fa-bell text-brand-800"></i> 5. ถึงคิว! (น้ำเงินเขียว)</span>
+                            <p class="text-[11px] text-slate-600">เรียก A099 เข้าช่อง 1 + Pop-up + เสียงประกาศ + ทีวี</p>
                         </button>
-                        <button type="button" onclick="simulateNotifyEvent('completed')" class="p-3 rounded-2xl bg-emerald-50/80 hover:bg-emerald-100/80 border border-emerald-200 text-left transition space-y-1">
-                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900"><i class="fa-solid fa-star text-amber-500"></i> 5. เสร็จสิ้น + ประเมินดาว</span>
-                            <p class="text-[11px] text-emerald-800/80">จบงาน A099 + เด้งหน้าต่างประเมินความพึงพอใจ 1–5 ดาว</p>
+                        <button type="button" onclick="simulateNotifyEvent('completed')" class="p-3 rounded-2xl bg-sky-50/80 hover:bg-sky-100/80 border border-sky-200 text-left transition space-y-1">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-900"><i class="fa-solid fa-star text-amber-500"></i> 6. จบงาน + ประเมินดาว</span>
+                            <p class="text-[11px] text-sky-800/80">เสร็จสิ้น A099 + เด้งหน้าประเมิน CSAT 1–5 ดาว</p>
                         </button>
                     </div>
                 </div>
@@ -1790,8 +1811,11 @@
                             <button onclick="resetDailySequencesNow()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold">
                                 รีเซ็ตเลขคิววันใหม่
                             </button>
+                            <button onclick="resetToCleanProductionSystem()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i> คืนค่าระบบ (ลบข้อมูลจำลองทั้งหมด)
+                            </button>
                             <button onclick="resetDemoData()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold">
-                                รีเซ็ตข้อมูลทดสอบ
+                                โหลดข้อมูลตัวอย่างทดสอบ
                             </button>
                         </div>
                     </div>
@@ -3250,9 +3274,40 @@
         }
 
         // =========================================================================
-        // โหมดจำลองข้อมูลและทดสอบระบบแจ้งเตือนครบวงจร (Admin Notification Simulator)
+        // โหมดจำลองข้อมูลและทดสอบระบบครบวงจร (GPS เช็กอิน + แจ้งเตือน + เรียกคิว + ประเมินดาว)
         // =========================================================================
+        const SIM_GPS_SESSION_KEY = 'satun_coop_sim_gps_at_coop';
         let autoDemoTimers = [];
+
+        function isSimulatedGpsAtCoop() {
+            return sessionStorage.getItem(SIM_GPS_SESSION_KEY) === '1';
+        }
+
+        function updateSimulatedGpsUI() {
+            const active = isSimulatedGpsAtCoop();
+            const banner = document.getElementById('sim-gps-active-banner');
+            const btn = document.getElementById('sim-gps-toggle-btn');
+            if (banner) banner.classList.toggle('hidden', !active);
+            if (btn) {
+                btn.className = active
+                    ? 'px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition'
+                    : 'px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-bold flex items-center gap-1.5 transition';
+                btn.innerHTML = active
+                    ? '<i class="fa-solid fa-satellite-dish"></i> จำลอง GPS หน้าสหกรณ์ฯ: เปิด (15 ม.)'
+                    : '<i class="fa-solid fa-location-crosshairs"></i> จำลอง GPS หน้าสหกรณ์ฯ: ปิด';
+            }
+        }
+
+        function toggleSimulatedGpsAtCoop(forceState = null) {
+            const next = (forceState !== null) ? !!forceState : !isSimulatedGpsAtCoop();
+            sessionStorage.setItem(SIM_GPS_SESSION_KEY, next ? '1' : '0');
+            updateSimulatedGpsUI();
+            if (next) {
+                showToast('เปิดโหมดจำลองพิกัด GPS ณ หน้าสหกรณ์ฯ (ห่าง 15 ม.) เฉพาะเครื่องนี้แล้ว — ทดลองกดรับคิว Walk-in และกดเช็กอินได้จริง', 'info', 'โหมดจำลอง GPS เปิดใช้งาน');
+            } else {
+                showToast('ปิดโหมดจำลองพิกัด GPS แล้ว (กลับไปใช้พิกัด GPS จริงของอุปกรณ์)', 'info', 'ปิดโหมดจำลอง GPS');
+            }
+        }
 
         function clearSimDedupeKeys() {
             const cleanedEvents = getBrowserNotifiedEvents().filter(k => !String(k).includes('q-sim-'));
@@ -3277,7 +3332,9 @@
             const todayStr = getThaiTodayStr();
             clearSimDedupeKeys();
 
-            // เปิดการแจ้งเตือนผ่านเบราว์เซอร์อัตโนมัติ (ขอสิทธิ์หากยังไม่ได้ขอ)
+            // เปิดการแจ้งเตือนผ่านเบราว์เซอร์และโหมดจำลองพิกัด GPS ณ หน้าสหกรณ์ฯ อัตโนมัติ (เฉพาะเครื่องผู้ทดสอบ)
+            sessionStorage.setItem(SIM_GPS_SESSION_KEY, '1');
+            updateSimulatedGpsUI();
             if (!isBrowserNotifyEnabled()) {
                 await enableMemberBrowserNotifications();
             }
@@ -3386,6 +3443,21 @@
                 return;
             }
 
+            if (stage === 'checkin_done') {
+                sessionStorage.setItem(SIM_GPS_SESSION_KEY, '1');
+                updateSimulatedGpsUI();
+                switchMainView('member');
+                switchMemberTab('track');
+                const d99 = appState.queues.find(q => q.id === 'q-sim-d99');
+                if (d99) {
+                    if (d99.status !== 'booked') {
+                        await dbSaveQueue({ ...d99, status: 'booked', bookingDate: todayStr });
+                    }
+                    await checkInBooking('q-sim-d99', false);
+                }
+                return;
+            }
+
             if (stage === 'nearturn') {
                 switchMainView('member');
                 switchMemberTab('track');
@@ -3463,17 +3535,20 @@
             switchMainView('member');
             switchMemberTab('track');
 
-            showToast('เริ่มโหมดจำลองอัตโนมัติ 4 จังหวะ (เตือนเช็กอิน → ใกล้ถึงคิว → ถึงคิวเรียก → ประเมินความพึงพอใจ)', 'info', 'เริ่มการจำลองอัตโนมัติ');
+            showToast('เริ่มจำลองครบทั้งระบบ 6 จังหวะ: เตือนเช็กอิน → เช็กอิน GPS → ใกล้ถึงคิว → ถึงคิวเรียก → ประเมินความพึงพอใจ', 'info', 'เริ่มจำลองครบทั้งระบบ');
 
-            autoDemoTimers.push(setTimeout(() => simulateNotifyEvent('checkin'), 800));
-            autoDemoTimers.push(setTimeout(() => simulateNotifyEvent('nearturn'), 4800));
-            autoDemoTimers.push(setTimeout(() => simulateNotifyEvent('calling'), 9200));
-            autoDemoTimers.push(setTimeout(() => simulateNotifyEvent('completed'), 15000));
+            autoDemoTimers.push(setTimeout(() => simulateNotifyEvent('checkin'), 900));
+            autoDemoTimers.push(setTimeout(() => simulateNotifyEvent('checkin_done'), 5000));
+            autoDemoTimers.push(setTimeout(() => { resolveSystemPopup(false); simulateNotifyEvent('nearturn'); }, 9800));
+            autoDemoTimers.push(setTimeout(() => simulateNotifyEvent('calling'), 14200));
+            autoDemoTimers.push(setTimeout(() => simulateNotifyEvent('completed'), 20000));
         }
 
         async function cleanupSimulatedQueues() {
             autoDemoTimers.forEach(t => clearTimeout(t));
             autoDemoTimers = [];
+            sessionStorage.removeItem(SIM_GPS_SESSION_KEY);
+            updateSimulatedGpsUI();
             const simIds = ['q-sim-a97', 'q-sim-a98', 'q-sim-a99', 'q-sim-d99'];
             for (const sid of simIds) {
                 if (appState.queues.some(q => q.id === sid)) {
@@ -3586,6 +3661,24 @@
         async function verifyDistanceFromCoop(mode) {
             const loc = appState.locationSettings || createDefaultLocationSettings();
             const maxMeters = mode === 'walkin' ? Number(loc.walkinMaxMeters || 100) : Number(loc.checkinMaxMeters || 300);
+
+            // โหมดจำลองพิกัด GPS ณ หน้าสหกรณ์ฯ (ทำงานเฉพาะเครื่องผู้ทดสอบ ไม่กระทบผู้ใช้จริง)
+            if (isSimulatedGpsAtCoop()) {
+                const simLat = Number(loc.lat || 6.623800) + 0.00011;
+                const simLng = Number(loc.lng || 100.067400) + 0.00008;
+                const distanceMeters = 15;
+                lastGpsCheck = { lat: simLat, lng: simLng, accuracy: 8, distanceMeters, mode, simulated: true };
+                return {
+                    ok: true,
+                    simulated: true,
+                    distanceMeters,
+                    maxMeters,
+                    lat: simLat,
+                    lng: simLng,
+                    accuracy: 8,
+                    message: `[จำลองพิกัด ณ หน้าสหกรณ์ฯ] ระยะห่าง ${distanceMeters} เมตร (เกณฑ์ไม่เกิน ${maxMeters} ม.)`
+                };
+            }
 
             if (!loc.enforceLocation) {
                 return { ok: true, bypassed: true, maxMeters, distanceMeters: 0, message: 'ผู้ดูแลระบบปิดการบังคับตรวจระยะทาง GPS ชั่วคราว' };
@@ -5575,6 +5668,90 @@
             showToast('รีเซ็ตเลขคิวสำหรับวันใหม่เรียบร้อยแล้ว', 'success', 'รีเซ็ตสำเร็จ');
         }
 
+        async function resetToCleanProductionSystem() {
+            const user = getCurrentLoggedUser();
+            if (!user || user.role !== 'admin') {
+                showToast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่คืนค่าระบบได้', 'error');
+                return;
+            }
+            const ok = await showConfirmPopup({
+                type: 'error',
+                category: 'คืนค่าเริ่มต้นระบบ (พร้อมใช้งานจริง)',
+                title: 'ยืนยันการคืนค่าระบบและลบข้อมูลจำลองทั้งหมด?',
+                message: 'ระบบจะลบคิวจำลองและประวัติคิวทดสอบทั้งหมดออก (เหลือ 0 คิว) รีเซ็ตเลขคิว A–E เริ่มนับ 001 ใหม่ เคลียร์หน้าจอช่องบริการ 1–5 และปิดโหมดจำลอง GPS',
+                subBox: {
+                    tone: 'success',
+                    icon: 'fa-shield-halved',
+                    text: 'ข้อมูลที่ยังคงเก็บรักษาไว้ให้: การเชื่อมต่อ Firebase, พิกัด GPS สหกรณ์ฯ, เวลาเปิด-ปิดจอง, สื่อประชาสัมพันธ์ทีวี, ตั้งค่า LINE OA และบัญชีเจ้าหน้าที่ทั้งหมด'
+                },
+                confirmText: 'ยืนยันคืนค่าระบบพร้อมใช้งานจริง',
+                cancelText: 'ยกเลิก'
+            });
+            if (!ok) return;
+
+            autoDemoTimers.forEach(t => clearTimeout(t));
+            autoDemoTimers = [];
+            sessionStorage.removeItem(SIM_GPS_SESSION_KEY);
+            localStorage.removeItem(MY_QUEUE_KEY);
+            localStorage.removeItem(MY_BOOKINGS_KEY);
+            localStorage.removeItem(CSAT_PROMPTED_KEY);
+            localStorage.removeItem(BROWSER_NOTIFIED_EVENTS_KEY);
+            myTrackedQueueId = '';
+            bookingLookupTerm = '';
+            bookingLookupPhoneLast4 = '';
+            trackLookupTerm = '';
+            trackLookupPhoneLast4 = '';
+            closeCsatModal();
+
+            const todayStr = getThaiTodayStr();
+            const cleanCounters = {};
+            ['1', '2', '3', '4', '5'].forEach(cid => {
+                const prev = (appState.counters && appState.counters[cid]) || {};
+                cleanCounters[cid] = {
+                    id: cid,
+                    serviceCode: COUNTER_DEFAULT_SERVICE[cid],
+                    staffName: prev.staffName || '',
+                    activeQueueId: null
+                };
+            });
+
+            const actorName = `${user.fullName} (${user.username})`;
+            appState = {
+                ...appState,
+                meta: { lastResetDate: todayStr },
+                sequences: { A: 0, B: 0, C: 0, D: 0, E: 0 },
+                counters: cleanCounters,
+                latestAnnouncement: null,
+                queues: [],
+                auditLogs: [
+                    {
+                        id: 'aud-clean-' + Date.now(),
+                        timestamp: Date.now(),
+                        actor: actorName,
+                        action: 'คืนค่าระบบพร้อมใช้งานจริง',
+                        detail: 'ลบข้อมูลคิวจำลองทั้งหมด รีเซ็ตเลขคิวเริ่ม 001 และปิดโหมดจำลอง GPS (คงการตั้งค่าและบัญชีเจ้าหน้าที่ไว้ครบถ้วน)'
+                    }
+                ]
+            };
+
+            if (firebaseRootRef) {
+                await firebaseRootRef.set(convertStateForFirebase(appState));
+            } else {
+                saveLocalAndBroadcast();
+            }
+
+            updateSimulatedGpsUI();
+            updateBookingSlotDropdown();
+            renderAllViews();
+            showSystemPopup({
+                type: 'success',
+                category: 'พร้อมใช้งานจริงแล้ว',
+                title: 'คืนค่าระบบและลบข้อมูลจำลองทั้งหมดเรียบร้อยแล้ว',
+                message: 'ข้อมูลคิวจำลองทั้งหมดถูกล้างเรียบร้อย เลขคิวทุกแผนกเริ่มนับที่ 001 ใหม่ และคงการตั้งค่าสหกรณ์ฯ พร้อมบัญชีเจ้าหน้าที่ไว้ครบถ้วน',
+                confirmText: 'เริ่มใช้งานระบบจริง'
+            });
+        }
+
         async function resetDemoData() {
             const ok = await showConfirmPopup({
                 type: 'error',
@@ -5605,6 +5782,7 @@
         // 10. การแสดงผลทั้งหมด (Render Views — XSS-Safe)
         // =========================================================================
         function renderAllViews() {
+            updateSimulatedGpsUI();
             renderMemberView();
             renderStaffView();
             renderTvView();
@@ -5981,6 +6159,7 @@
             }
             // ตรวจสอบและแจ้งให้ประเมินความพึงพอใจอัตโนมัติ + แจ้งเตือนเบราว์เซอร์เมื่อสถานะคิวเปลี่ยน
             applyMemberOnlyPortalUI();
+            updateSimulatedGpsUI();
             updateMemberBrowserNotifyUI();
             checkAndTriggerMemberBrowserAlerts();
             checkAndPromptCsatRating();
