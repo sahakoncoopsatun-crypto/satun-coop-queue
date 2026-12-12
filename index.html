@@ -2070,6 +2070,95 @@
         </div>
     </div>
 
+    <!-- หน้าต่างบังคับเปลี่ยนรหัสผ่านใหม่เมื่อใช้รหัสเริ่มต้น (1234) -->
+    <div id="force-password-modal" class="hidden fixed inset-0 z-[70] bg-brand-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-amber-200 max-w-md w-full overflow-hidden">
+            <div class="h-1.5 w-full bg-amber-500"></div>
+            <form id="force-password-form" onsubmit="handleForcePasswordChange(event)" class="p-6 space-y-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 mb-1">ความปลอดภัยบัญชีเจ้าหน้าที่</span>
+                        <h3 class="text-base font-bold text-slate-800">กรุณาตั้งรหัสผ่านใหม่ก่อนเข้าใช้งาน</h3>
+                        <p id="force-pw-user-info" class="text-xs text-slate-500 mt-0.5">-</p>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i>
+                    บัญชีของท่านกำลังใช้ <strong>รหัสผ่านเริ่มต้น (1234)</strong> เพื่อความปลอดภัย ระบบบังคับให้กรอกรหัสผ่านใหม่และยืนยันรหัสผ่านใหม่ก่อนเริ่มใช้งาน
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านใหม่ (ขั้นต่ำ 6 ตัวอักษร และห้ามใช้ 1234) <span class="text-rose-500">*</span></label>
+                        <input type="password" id="force-new-password" required minlength="6" maxlength="64" autocomplete="new-password" placeholder="กรอกรหัสผ่านใหม่" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ยืนยันรหัสผ่านใหม่ <span class="text-rose-500">*</span></label>
+                        <input type="password" id="force-confirm-password" required minlength="6" maxlength="64" autocomplete="new-password" placeholder="กรอกรหัสผ่านใหม่อีกครั้งให้ตรงกัน" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <p id="force-pw-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></p>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="handleStaffLogout()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                        ออกจากระบบ
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl coop-gradient hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                        <i class="fa-solid fa-shield-check mr-1"></i> บันทึกรหัสผ่านใหม่และเข้าใช้งาน
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- หน้าต่างเปลี่ยนรหัสผ่านเจ้าหน้าที่โดยผู้ดูแลระบบ (กรอกรหัสใหม่ + ยืนยันรหัสใหม่) -->
+    <div id="admin-reset-pw-modal" class="hidden fixed inset-0 z-[65] bg-brand-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-brand-200 max-w-md w-full overflow-hidden">
+            <div class="h-1.5 w-full bg-brand-900"></div>
+            <form id="admin-reset-pw-form" onsubmit="handleAdminResetPasswordSubmit(event)" class="p-6 space-y-4">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-brand-100 text-brand-900 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-user-lock"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">เปลี่ยนรหัสผ่านเจ้าหน้าที่</h3>
+                            <p id="admin-reset-pw-target" class="text-xs text-slate-500">-</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeAdminResetPwModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านใหม่ (ขั้นต่ำ 4 ตัวอักษร) <span class="text-rose-500">*</span></label>
+                        <input type="password" id="admin-reset-new-pw" required minlength="4" maxlength="64" oninput="onAdminResetPwInput()" placeholder="กรอกรหัสผ่านใหม่ (หรือ 1234 เพื่อรีเซ็ตเริ่มต้น)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ยืนยันรหัสผ่านใหม่ <span class="text-rose-500">*</span></label>
+                        <input type="password" id="admin-reset-confirm-pw" required minlength="4" maxlength="64" placeholder="กรอกรหัสผ่านใหม่อีกครั้งให้ตรงกัน" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <label class="flex items-center gap-2 text-xs text-slate-700 font-medium cursor-pointer pt-0.5">
+                        <input type="checkbox" id="admin-reset-force-cb" class="rounded accent-[#0F3D4C]">
+                        บังคับให้เจ้าหน้าที่ตั้งรหัสผ่านใหม่เมื่อเข้าสู่ระบบครั้งถัดไป
+                    </label>
+                    <p id="admin-reset-pw-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></p>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="closeAdminResetPwModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">ยกเลิก</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl coop-gradient hover:opacity-95 text-white text-xs font-bold shadow-sm">บันทึกรหัสผ่านใหม่</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ส่วนท้ายเว็บที่เป็นทางการ (พร้อมทางเข้าสำหรับเจ้าหน้าที่เมื่อเปิดโหมดเฉพาะสมาชิก) -->
     <footer id="main-footer" class="border-t border-brand-200/70 bg-white/80 py-3.5 px-4 text-center text-[11px] text-slate-500 mt-auto">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
@@ -5092,12 +5181,85 @@
 
             await recordAuditLog('เข้าสู่ระบบเจ้าหน้าที่', `เข้าสู่ระบบช่องบริการ ${activeCounterId} (${matchedUser.role})`);
             renderAllViews();
-            showToast(`เข้าสู่ระบบสำเร็จ ยินดีต้อนรับ ${matchedUser.fullName}`, 'success');
+            if (isUsingDefaultPassword(matchedUser)) {
+                openForcePasswordModal(matchedUser);
+                showToast('กรุณาเปลี่ยนรหัสผ่านเริ่มต้น (1234) ก่อนเข้าใช้งานระบบ', 'warning', 'บังคับเปลี่ยนรหัสผ่าน');
+            } else {
+                showToast(`เข้าสู่ระบบสำเร็จ ยินดีต้อนรับ ${matchedUser.fullName}`, 'success');
+            }
+        }
+
+        const DEFAULT_PASSWORD_HASH = hashPassword('1234');
+        let adminResetPwTargetUserId = null;
+
+        function isUsingDefaultPassword(user) {
+            if (!user) return false;
+            return user.passwordHash === DEFAULT_PASSWORD_HASH || !!user.mustChangePassword;
+        }
+
+        function openForcePasswordModal(user) {
+            if (!user) return;
+            const modal = document.getElementById('force-password-modal');
+            const infoEl = document.getElementById('force-pw-user-info');
+            const errEl = document.getElementById('force-pw-error');
+            if (infoEl) infoEl.textContent = `${user.fullName} (Username: ${user.username})`;
+            if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeForcePasswordModal() {
+            const modal = document.getElementById('force-password-modal');
+            const f1 = document.getElementById('force-new-password');
+            const f2 = document.getElementById('force-confirm-password');
+            const errEl = document.getElementById('force-pw-error');
+            if (f1) f1.value = '';
+            if (f2) f2.value = '';
+            if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function handleForcePasswordChange(e) {
+            e.preventDefault();
+            const user = getCurrentLoggedUser();
+            if (!user) { closeForcePasswordModal(); return; }
+
+            const newPass = (document.getElementById('force-new-password')?.value || '').trim();
+            const confirmPass = (document.getElementById('force-confirm-password')?.value || '').trim();
+            const errEl = document.getElementById('force-pw-error');
+            const showErr = (msg) => {
+                if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+            };
+
+            if (newPass.length < 6) {
+                showErr('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร');
+                return;
+            }
+            if (newPass === '1234' || hashPassword(newPass) === DEFAULT_PASSWORD_HASH) {
+                showErr('ห้ามใช้รหัสผ่านเริ่มต้น (1234) กรุณากำหนดรหัสผ่านใหม่');
+                return;
+            }
+            if (newPass !== confirmPass) {
+                showErr('รหัสผ่านใหม่และยืนยันรหัสผ่านใหม่ไม่ตรงกัน กรุณากรอกให้ตรงกันทั้ง 2 ช่อง');
+                return;
+            }
+
+            const updated = (appState.staffUsers || []).map(u =>
+                u.id === user.id
+                    ? { ...u, passwordHash: hashPassword(newPass), mustChangePassword: false, passwordUpdatedAt: Date.now() }
+                    : u
+            );
+            await dbSaveStaffUsers(updated);
+            await recordAuditLog('เปลี่ยนรหัสผ่านเริ่มต้น', `${user.fullName} (${user.username}) ตั้งรหัสผ่านส่วนตัวใหม่เรียบร้อยแล้ว`);
+            closeForcePasswordModal();
+            renderAllViews();
+            showToast('ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว ยินดีต้อนรับเข้าสู่ระบบ', 'success', 'เปลี่ยนรหัสผ่านสำเร็จ');
         }
 
         function handleStaffLogout() {
             currentLoggedUserId = null;
             sessionStorage.removeItem(SESSION_KEY);
+            closeForcePasswordModal();
+            closeAdminResetPwModal();
             toggleMediaManagerModal(false);
             renderAllViews();
             showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
@@ -5119,10 +5281,12 @@
                 return;
             }
 
+            const isDefaultPw = (password === '1234');
             const newList = [...appState.staffUsers, {
                 id: 'usr-' + Date.now(),
                 username,
                 passwordHash: hashPassword(password),
+                mustChangePassword: isDefaultPw,
                 fullName,
                 role,
                 allowedCounters: role === 'admin' ? ['1', '2', '3', '4', '5'] : allowedCounters,
@@ -5131,23 +5295,88 @@
 
             e.target.reset();
             await dbSaveStaffUsers(newList);
-            showToast(`เพิ่มบัญชีเจ้าหน้าที่ ${fullName} เรียบร้อยแล้ว`, 'success');
+            await recordAuditLog('เพิ่มบัญชีเจ้าหน้าที่', `${fullName} (${username}) | สิทธิ์: ${role}${isDefaultPw ? ' | บังคับเปลี่ยนรหัสครั้งแรก' : ''}`);
+            showToast(
+                isDefaultPw
+                    ? `เพิ่มบัญชี ${fullName} เรียบร้อยแล้ว (รหัสเริ่มต้น 1234 — ระบบจะบังคับให้เปลี่ยนรหัสเมื่อเข้าใช้งานครั้งแรก)`
+                    : `เพิ่มบัญชีเจ้าหน้าที่ ${fullName} เรียบร้อยแล้ว`,
+                'success'
+            );
         }
 
-        async function resetStaffPassword(userId) {
+        function resetStaffPassword(userId) {
             const currentUser = getCurrentLoggedUser();
             if (!currentUser || currentUser.role !== 'admin') return;
             const target = appState.staffUsers.find(u => u.id === userId);
             if (!target) return;
-            const newPass = prompt(`กำหนดรหัสผ่านใหม่สำหรับ ${target.fullName} (${target.username}) ขั้นต่ำ 4 ตัวอักษร:`);
-            if (!newPass || newPass.trim().length < 4) {
-                if (newPass !== null) showToast('รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร', 'error');
+
+            adminResetPwTargetUserId = userId;
+            const modal = document.getElementById('admin-reset-pw-modal');
+            const targetEl = document.getElementById('admin-reset-pw-target');
+            const f1 = document.getElementById('admin-reset-new-pw');
+            const f2 = document.getElementById('admin-reset-confirm-pw');
+            const cb = document.getElementById('admin-reset-force-cb');
+            const errEl = document.getElementById('admin-reset-pw-error');
+
+            if (targetEl) targetEl.textContent = `${target.fullName} (Username: ${target.username})`;
+            if (f1) f1.value = '';
+            if (f2) f2.value = '';
+            if (cb) cb.checked = false;
+            if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function onAdminResetPwInput() {
+            const val = (document.getElementById('admin-reset-new-pw')?.value || '').trim();
+            const cb = document.getElementById('admin-reset-force-cb');
+            if (cb && val === '1234') cb.checked = true;
+        }
+
+        function closeAdminResetPwModal() {
+            adminResetPwTargetUserId = null;
+            const modal = document.getElementById('admin-reset-pw-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function handleAdminResetPasswordSubmit(e) {
+            e.preventDefault();
+            const currentUser = getCurrentLoggedUser();
+            if (!currentUser || currentUser.role !== 'admin' || !adminResetPwTargetUserId) return;
+            const target = appState.staffUsers.find(u => u.id === adminResetPwTargetUserId);
+            if (!target) { closeAdminResetPwModal(); return; }
+
+            const newPass = (document.getElementById('admin-reset-new-pw')?.value || '').trim();
+            const confirmPass = (document.getElementById('admin-reset-confirm-pw')?.value || '').trim();
+            const forceCb = !!document.getElementById('admin-reset-force-cb')?.checked;
+            const errEl = document.getElementById('admin-reset-pw-error');
+            const showErr = (msg) => {
+                if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+            };
+
+            if (newPass.length < 4) {
+                showErr('รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร');
                 return;
             }
-            const updated = appState.staffUsers.map(u => u.id === userId ? { ...u, passwordHash: hashPassword(newPass.trim()) } : u);
+            if (newPass !== confirmPass) {
+                showErr('รหัสผ่านใหม่และยืนยันรหัสผ่านใหม่ไม่ตรงกัน กรุณากรอกให้ตรงกันทั้ง 2 ช่อง');
+                return;
+            }
+
+            const mustChange = forceCb || (newPass === '1234');
+            const updated = appState.staffUsers.map(u =>
+                u.id === target.id
+                    ? { ...u, passwordHash: hashPassword(newPass), mustChangePassword: mustChange, passwordUpdatedAt: Date.now() }
+                    : u
+            );
             await dbSaveStaffUsers(updated);
-            await recordAuditLog('เปลี่ยนรหัสผ่านเจ้าหน้าที่', `บัญชี: ${target.fullName} (${target.username})`);
-            showToast(`เปลี่ยนรหัสผ่านของ ${target.fullName} เรียบร้อยแล้ว`, 'success');
+            await recordAuditLog('เปลี่ยนรหัสผ่านเจ้าหน้าที่', `บัญชี: ${target.fullName} (${target.username})${mustChange ? ' — บังคับเปลี่ยนรหัสครั้งถัดไป' : ''}`);
+            closeAdminResetPwModal();
+            showToast(
+                mustChange
+                    ? `เปลี่ยนรหัสผ่านของ ${target.fullName} แล้ว (ระบบจะบังคับให้ตั้งรหัสใหม่เมื่อเข้าสู่ระบบครั้งถัดไป)`
+                    : `เปลี่ยนรหัสผ่านของ ${target.fullName} เรียบร้อยแล้ว`,
+                'success'
+            );
         }
 
         async function toggleStaffCounterPermission(userId, counterId) {
@@ -6649,6 +6878,15 @@
                 return;
             }
 
+            if (isUsingDefaultPassword(user)) {
+                if (loginScreen) loginScreen.classList.add('hidden');
+                if (workspace) workspace.classList.add('hidden');
+                if (currentMainView === 'staff' || currentMainView === 'admin') {
+                    openForcePasswordModal(user);
+                }
+                return;
+            }
+
             if (loginScreen) loginScreen.classList.add('hidden');
             if (workspace) workspace.classList.remove('hidden');
 
@@ -6846,6 +7084,15 @@
                 return;
             }
 
+            if (isUsingDefaultPassword(user)) {
+                if (deniedBox) deniedBox.classList.add('hidden');
+                if (adminWorkspace) adminWorkspace.classList.add('hidden');
+                if (currentMainView === 'admin') {
+                    openForcePasswordModal(user);
+                }
+                return;
+            }
+
             if (deniedBox) deniedBox.classList.add('hidden');
             if (adminWorkspace) adminWorkspace.classList.remove('hidden');
             document.getElementById('admin-logged-user-info').textContent = `${user.fullName} (${user.username})`;
@@ -6931,8 +7178,14 @@
                         <tr class="hover:bg-slate-50">
                             <td class="py-3 px-3 font-bold text-slate-800">${escapeHtml(u.fullName)}</td>
                             <td class="py-3 px-3 font-mono text-slate-600">
-                                <span>${escapeHtml(u.username)}</span>
-                                <span class="text-slate-400 ml-1 text-[11px]">(SHA-256)</span>
+                                <div>
+                                    <span>${escapeHtml(u.username)}</span>
+                                    <span class="text-slate-400 ml-1 text-[11px]">(SHA-256)</span>
+                                </div>
+                                ${isUsingDefaultPassword(u)
+                                    ? '<span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-sans font-bold">รหัสเริ่มต้น (บังคับเปลี่ยน)</span>'
+                                    : '<span class="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-sans font-semibold">ตั้งรหัสส่วนตัวแล้ว</span>'
+                                }
                             </td>
                             <td class="py-3 px-3">
                                 <button type="button" onclick="toggleStaffRole('${escapeHtml(u.id)}')" ${isMainAdmin ? 'disabled' : ''}
