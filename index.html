@@ -314,13 +314,18 @@
                     </button>
                 </div>
 
-                <div class="flex items-center gap-2.5 bg-brand-50 px-3 py-1.5 rounded-2xl border border-brand-200/80">
+                <div id="member-qr-stand-card" class="flex items-center gap-2.5 bg-brand-50 px-3 py-1.5 rounded-2xl border border-brand-200/80">
                     <div id="stand-qrcode" class="bg-white p-1 rounded-lg border border-brand-200"></div>
-                    <div class="text-xs">
+                    <div class="text-xs space-y-0.5">
                         <p class="font-semibold text-brand-900">สแกน QR กดคิวผ่านมือถือ</p>
-                        <button onclick="copySystemLink()" class="text-brand-700 hover:text-brand-900 hover:underline font-medium">
-                            <i class="fa-regular fa-copy"></i> คัดลอกลิงก์หน้าสมาชิก
-                        </button>
+                        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                            <button onclick="copySystemLink()" class="text-brand-700 hover:text-brand-900 hover:underline font-medium">
+                                <i class="fa-regular fa-copy"></i> ลิงก์หน้าสมาชิก
+                            </button>
+                            <button onclick="copyBookingOnlyLink()" class="text-emerald-700 hover:text-emerald-900 hover:underline font-semibold">
+                                <i class="fa-solid fa-calendar-check"></i> ลิงก์เฉพาะจองคิว
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1227,6 +1232,56 @@
                     </button>
                 </div>
 
+                <!-- 0. ศูนย์รวมลิงก์สำหรับแชร์ให้สมาชิก / จอทีวี / เจ้าหน้าที่ -->
+                <div class="bg-white rounded-3xl shadow-sm border border-brand-200 p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-brand-900 flex items-center gap-2">
+                                <i class="fa-solid fa-link text-brand-700"></i> ศูนย์รวมลิงก์แยกตามหน้าที่ (พร้อมแชร์และทำ QR Code)
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">ลิงก์สำหรับสมาชิกจะซ่อนเมนูเจ้าหน้าที่/ทีวี/แอดมินออกทั้งหมดโดยอัตโนมัติ</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        <div class="p-3 rounded-2xl bg-brand-50 border border-brand-200/80 flex flex-col justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold text-brand-900 flex items-center gap-1.5"><i class="fa-solid fa-calendar-check text-emerald-700"></i> เฉพาะหน้าจองคิวออนไลน์</span>
+                                <p class="text-[11px] text-slate-500 mt-0.5">เหมาะแชร์ทาง LINE / Facebook เปิดตรงหน้าจองทันที ไม่มีปุ่มเจ้าหน้าที่</p>
+                            </div>
+                            <button type="button" onclick="copyBookingOnlyLink()" class="w-full py-2 px-3 rounded-xl bg-brand-900 hover:bg-brand-950 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-regular fa-copy"></i> คัดลอกลิงก์จองคิว
+                            </button>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold text-brand-900 flex items-center gap-1.5"><i class="fa-solid fa-qrcode text-brand-700"></i> หน้าบริการสมาชิก (QR หน้างาน)</span>
+                                <p class="text-[11px] text-slate-500 mt-0.5">รวมรับคิวหน้างาน Walk-in + จองออนไลน์ + คิวของฉัน (ซ่อนเมนูแอดมิน)</p>
+                            </div>
+                            <button type="button" onclick="copySystemLink()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-brand-100 text-brand-900 border border-brand-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-regular fa-copy"></i> คัดลอกลิงก์สมาชิก
+                            </button>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold text-brand-900 flex items-center gap-1.5"><i class="fa-solid fa-tv text-brand-700"></i> จอทีวีแสดงคิวเต็มจอ</span>
+                                <p class="text-[11px] text-slate-500 mt-0.5">เปิดเต็มจอ Kiosk พอดีทีวี ไม่มีแถบเมนูบน</p>
+                            </div>
+                            <button type="button" onclick="copyTvKioskLink()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-brand-100 text-brand-900 border border-brand-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-regular fa-copy"></i> คัดลอกลิงก์จอทีวี
+                            </button>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold text-brand-900 flex items-center gap-1.5"><i class="fa-solid fa-headset text-brand-700"></i> สำหรับเจ้าหน้าที่ / แอดมิน</span>
+                                <p class="text-[11px] text-slate-500 mt-0.5">เข้าตรงหน้าล็อกอินจุดบริการเจ้าหน้าที่และตั้งค่าระบบ</p>
+                            </div>
+                            <button type="button" onclick="copyStaffPortalLink()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-brand-100 text-brand-900 border border-brand-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-regular fa-copy"></i> คัดลอกลิงก์เจ้าหน้าที่
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 1. แผงเชื่อมต่อฐานข้อมูล Firebase Realtime Database -->
                 <div id="admin-firebase-settings-panel" class="bg-white rounded-3xl shadow-sm border border-amber-200 p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
@@ -1786,6 +1841,48 @@
         </div>
     </div>
 
+    <!-- หน้าต่าง Pop-up แจ้งเตือนและยืนยันแบบสอดคล้องตามสีความหมาย (Semantic System Pop-up Modal) -->
+    <div id="system-popup-modal" class="hidden fixed inset-0 z-[60] bg-brand-950/45 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+            <div id="sys-popup-topbar" class="h-1.5 w-full bg-brand-900"></div>
+            <div class="p-6 space-y-4">
+                <div class="flex items-start gap-3.5">
+                    <div id="sys-popup-icon-wrap" class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-900 flex items-center justify-center text-xl shrink-0">
+                        <i id="sys-popup-icon" class="fa-solid fa-circle-info"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <span id="sys-popup-category" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-100 text-brand-900 mb-1">แจ้งเตือนระบบ</span>
+                        <h3 id="sys-popup-title" class="text-base sm:text-lg font-bold text-slate-800 leading-snug">แจ้งเตือน</h3>
+                    </div>
+                    <button type="button" onclick="resolveSystemPopup(false)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs shrink-0">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div id="sys-popup-badge-wrap" class="hidden text-center py-3 px-4 rounded-2xl bg-brand-50 border border-brand-200">
+                    <span id="sys-popup-badge-label" class="text-[11px] font-semibold text-slate-500 block">หมายเลขคิวของคุณ</span>
+                    <span id="sys-popup-badge" class="text-4xl font-black tracking-wider text-brand-900">A001</span>
+                </div>
+
+                <p id="sys-popup-message" class="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line"></p>
+
+                <div id="sys-popup-subbox" class="hidden p-3.5 rounded-2xl border text-xs leading-relaxed flex items-start gap-2.5">
+                    <i id="sys-popup-subbox-icon" class="fa-solid fa-bell mt-0.5 shrink-0"></i>
+                    <span id="sys-popup-subbox-text"></span>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" id="sys-popup-cancel-btn" onclick="resolveSystemPopup(false)" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+                        ยกเลิก
+                    </button>
+                    <button type="button" id="sys-popup-confirm-btn" onclick="resolveSystemPopup(true)" class="flex-1 py-2.5 px-4 rounded-xl bg-brand-900 hover:bg-brand-950 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                        ตกลง / รับทราบ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ส่วนท้ายเว็บที่เป็นทางการ (พร้อมทางเข้าสำหรับเจ้าหน้าที่เมื่อเปิดโหมดเฉพาะสมาชิก) -->
     <footer id="main-footer" class="border-t border-brand-200/70 bg-white/80 py-3.5 px-4 text-center text-[11px] text-slate-500 mt-auto">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
@@ -2254,6 +2351,7 @@
         let tvAudioUnlocked = false;
         let isKioskTvMode = false;
         let isMemberOnlyPortal = false;
+        let isPureBookingLink = false;
         let memberLineUserId = localStorage.getItem(LINE_USER_STORAGE_KEY) || '';
         let csatModalQueueId = null;
         let csatSelectedScore = 0;
@@ -2583,8 +2681,12 @@
             const navBar = document.getElementById('main-nav-bar');
             const footerStaffBtn = document.getElementById('footer-staff-portal-btn');
             const lineBadge = document.getElementById('member-line-connected-badge');
+            const qrStandCard = document.getElementById('member-qr-stand-card');
             if (navBar) navBar.classList.toggle('hidden', isMemberOnlyPortal);
-            if (footerStaffBtn) footerStaffBtn.classList.toggle('hidden', !isMemberOnlyPortal && currentMainView !== 'member');
+            if (footerStaffBtn) {
+                footerStaffBtn.classList.toggle('hidden', isPureBookingLink || (!isMemberOnlyPortal && currentMainView !== 'member'));
+            }
+            if (qrStandCard) qrStandCard.classList.toggle('hidden', isPureBookingLink);
             if (lineBadge) lineBadge.classList.toggle('hidden', !memberLineUserId);
         }
 
@@ -2966,7 +3068,7 @@
             if (document.hidden || urgent) {
                 flashTabTitle(title);
             }
-            showToast(`${title} — ${body}`, urgent ? 'success' : toastType);
+            showToast(body, urgent ? 'calling' : toastType, title);
 
             if ('Notification' in window && Notification.permission === 'granted') {
                 try {
@@ -2990,7 +3092,6 @@
         }
 
         function checkAndTriggerMemberBrowserAlerts() {
-            if (!isBrowserNotifyEnabled()) return;
             const myIds = new Set(getMyBookingIds());
             if (myTrackedQueueId) myIds.add(myTrackedQueueId);
             if (myIds.size === 0) return;
@@ -2999,10 +3100,36 @@
             const todayStr = getThaiTodayStr();
             const threshold = Math.max(1, Number(appState.lineSettings?.nearTurnThreshold) || 2);
             const checkinMax = (appState.locationSettings && appState.locationSettings.checkinMaxMeters) || 300;
+            const browserAlertsOn = isBrowserNotifyEnabled();
 
             appState.queues.forEach(q => {
                 if (!myIds.has(q.id)) return;
                 const srvName = SERVICE_INFO[q.serviceCode]?.name || q.serviceCode;
+
+                // 0. Pop-up ถึงคิวของคุณแล้ว! (แสดงบนหน้าสมาชิกเสมอ แม้ยังไม่ได้กดเปิด OS Notification)
+                if (q.status === 'calling' && currentMainView === 'member') {
+                    const popKey = `calling-popup:${q.id}:${q.calledAt || ''}`;
+                    if (!notified.has(popKey)) {
+                        markBrowserNotifiedEvent(popKey);
+                        playMemberAlertTone(true);
+                        showSystemPopup({
+                            type: 'calling',
+                            category: 'ถึงคิวของคุณแล้ว!',
+                            title: `เชิญติดต่อที่ ช่องบริการ ${q.counterId || '-'}`,
+                            highlightBadge: q.queueNumber,
+                            highlightLabel: srvName,
+                            message: `เจ้าหน้าที่กำลังเรียกคิวของท่าน (${q.memberName}) ที่ช่องบริการ ${q.counterId || '-'}`,
+                            subBox: {
+                                tone: 'calling',
+                                icon: 'fa-bullhorn',
+                                text: 'กรุณาเตรียมบัตรประจำตัวประชาชน / สมุดบัญชี และแจ้งหมายเลขคิวต่อเจ้าหน้าที่ครับ'
+                            },
+                            confirmText: 'รับทราบ กำลังไปที่ช่องบริการ'
+                        });
+                    }
+                }
+
+                if (!browserAlertsOn) return;
 
                 // 1. ถึงคิวเรียกเข้าช่องบริการ (สำคัญสุด)
                 if (q.status === 'calling') {
@@ -3031,7 +3158,7 @@
                             sendBrowserNotification(
                                 `⏰ ใกล้ถึงคิวแล้ว! หมายเลข ${q.queueNumber}`,
                                 `เหลืออีก ${ahead} คิวจะถึงคิวท่าน (${srvName}) กรุณาเตรียมเอกสารรอเรียก`,
-                                { tag: `nearturn-${q.id}`, urgent: false }
+                                { tag: `nearturn-${q.id}`, urgent: false, toastType: 'warning' }
                             );
                         }
                     }
@@ -3044,7 +3171,7 @@
                         sendBrowserNotification(
                             `⚠️ อย่าลืมเช็กอิน! คิวจอง ${q.queueNumber}`,
                             `รอบ ${q.bookingSlot || '-'} กรุณากดเช็กอินเมื่อถึงสหกรณ์ฯ (ระยะไม่เกิน ${checkinMax} เมตร)`,
-                            { tag: `checkin-${q.id}`, urgent: false, toastType: 'error' }
+                            { tag: `checkin-${q.id}`, urgent: false, toastType: 'warning' }
                         );
                     }
                 }
@@ -3421,6 +3548,16 @@
             copyTextSafe(`${baseUrl}?mode=member`, 'คัดลอกลิงก์หน้าบริการสำหรับสมาชิก (?mode=member) เรียบร้อยแล้ว');
         }
 
+        function copyBookingOnlyLink() {
+            const baseUrl = window.location.href.split('?')[0];
+            copyTextSafe(`${baseUrl}?mode=booking`, 'คัดลอกลิงก์เฉพาะหน้าจองคิวออนไลน์ (?mode=booking) เรียบร้อยแล้ว');
+        }
+
+        function copyStaffPortalLink() {
+            const baseUrl = window.location.href.split('?')[0];
+            copyTextSafe(`${baseUrl}?view=staff`, 'คัดลอกลิงก์เข้าสู่ระบบเจ้าหน้าที่ (?view=staff) เรียบร้อยแล้ว');
+        }
+
         function copyTvKioskLink() {
             const baseUrl = window.location.href.split('?')[0];
             const kioskUrl = `${baseUrl}?view=tv&kiosk=1`;
@@ -3658,7 +3795,21 @@
 
                 e.target.reset();
                 switchMemberTab('track');
-                showToast(`รับบัตรคิวหมายเลข ${queueNumber} เรียบร้อยแล้ว`, 'success');
+                showToast(`รับบัตรคิวหมายเลข ${queueNumber} เรียบร้อยแล้ว`, 'success', 'ออกบัตรคิวสำเร็จ');
+                showSystemPopup({
+                    type: 'success',
+                    category: 'บัตรคิวหน้างาน (Walk-in)',
+                    title: 'ออกหมายเลขคิวเรียบร้อยแล้ว',
+                    highlightBadge: queueNumber,
+                    highlightLabel: SERVICE_INFO[serviceCode]?.name || serviceCode,
+                    message: `บันทึกคิวของ ${memberName} เข้าสู่ระบบแล้ว สามารถติดตามลำดับคิวได้ทันทีในแท็บ "คิวของฉัน"`,
+                    subBox: {
+                        tone: 'info',
+                        icon: 'fa-bell',
+                        text: 'แนะนำกดปุ่ม "เปิดแจ้งเตือนเบราว์เซอร์" ด้านบน เพื่อรับเสียงกระดิ่งและป๊อปอัปแจ้งเตือนทันทีเมื่อใกล้ถึงคิว'
+                    },
+                    confirmText: 'ดูบัตรคิวของฉัน'
+                });
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
@@ -3775,10 +3926,22 @@
             e.target.reset();
             document.getElementById('b-date').value = todayStr;
             updateBookingSlotDropdown();
-            showToast(`จองคิวล่วงหน้าสำเร็จ หมายเลข ${queueNumber}`, 'success');
-            setTimeout(() => {
-                showToast(`อย่าลืมเช็กอิน! คิว ${queueNumber} ต้องกดเช็กอินเมื่อถึงสหกรณ์ฯ ภายในระยะ ${appState.locationSettings?.checkinMaxMeters || 300} เมตร`, 'error');
-            }, 600);
+            const maxCheckinMeters = appState.locationSettings?.checkinMaxMeters || 300;
+            showToast(`จองคิวล่วงหน้าสำเร็จ หมายเลข ${queueNumber}`, 'success', 'ยืนยันการจองคิว');
+            showSystemPopup({
+                type: 'success',
+                category: 'จองคิวออนไลน์ล่วงหน้า',
+                title: 'จองคิวล่วงหน้าสำเร็จแล้ว',
+                highlightBadge: queueNumber,
+                highlightLabel: `วันที่ ${bookingDateStr} • เวลา ${bookingSlot}`,
+                message: `ฝ่ายบริการ: ${SERVICE_INFO[serviceCode]?.name || serviceCode}\nชื่อสมาชิก: ${memberName} (${memberId})`,
+                subBox: {
+                    tone: 'warning',
+                    icon: 'fa-triangle-exclamation',
+                    text: `อย่าลืมเช็กอิน! เมื่อเดินทางถึงสหกรณ์ฯ กรุณากดปุ่มเช็กอินภายในระยะไม่เกิน ${maxCheckinMeters} เมตร เพื่อให้ระบบนำคิวเข้าสู่ช่องบริการ 4`
+                },
+                confirmText: 'รับทราบ (บันทึกบนเครื่องนี้แล้ว)'
+            });
         }
 
         function matchesPhoneLast4(storedPhone, last4) {
@@ -3815,7 +3978,21 @@
                 showToast('ไม่สามารถยกเลิกคิวที่กำลังให้บริการหรือเสร็จสิ้นแล้วได้', 'error');
                 return;
             }
-            const ok = confirm(`ยืนยันการยกเลิกคิวหมายเลข ${q.queueNumber} ในระบบใช่หรือไม่?\nเมื่อยกเลิกแล้วระบบจะคืนสิทธิ์รอบเวลาและท่านสามารถจองคิวใหม่ได้ทันที`);
+            const ok = await showConfirmPopup({
+                type: 'error',
+                category: 'ยืนยันการยกเลิกคิว',
+                title: `ต้องการยกเลิกคิวหมายเลข ${q.queueNumber} ใช่หรือไม่?`,
+                highlightBadge: q.queueNumber,
+                highlightLabel: SERVICE_INFO[q.serviceCode]?.name || q.serviceCode,
+                message: 'เมื่อยกเลิกแล้ว ระบบจะคืนสิทธิ์รอบเวลาให้สมาชิกท่านอื่น และท่านสามารถจองคิวใหม่ได้ทันที',
+                subBox: {
+                    tone: 'warning',
+                    icon: 'fa-trash-can',
+                    text: 'การยกเลิกคิวจะไม่สามารถกู้คืนหมายเลขคิวเดิมได้'
+                },
+                confirmText: 'ยืนยันยกเลิกคิว',
+                cancelText: 'เก็บคิวไว้ก่อน'
+            });
             if (!ok) return;
 
             await dbSaveQueue({
@@ -3960,9 +4137,23 @@
                 myTrackedQueueId = updated.id;
                 localStorage.setItem(MY_QUEUE_KEY, updated.id);
                 switchMemberTab('track');
-                showToast(`เช็กอินคิวจอง ${updated.queueNumber} เรียบร้อยแล้ว! ระบบนำเข้าคิวรอช่องบริการ 4`, 'success');
+                showToast(`เช็กอินคิวจอง ${updated.queueNumber} เรียบร้อยแล้ว! ระบบนำเข้าคิวรอช่องบริการ 4`, 'success', 'เช็กอินสำเร็จ');
+                showSystemPopup({
+                    type: 'success',
+                    category: 'เช็กอินเข้าคิวบริการ',
+                    title: 'เช็กอินคิวจองล่วงหน้าสำเร็จ!',
+                    highlightBadge: updated.queueNumber,
+                    highlightLabel: 'เข้าสู่คิวรอ ช่องบริการ 4 (คิวจองออนไลน์)',
+                    message: `ยินดีต้อนรับคุณ ${updated.memberName} ระบบนำคิวของท่านเข้าสู่ลำดับรอเรียกแล้ว`,
+                    subBox: {
+                        tone: 'success',
+                        icon: 'fa-location-dot',
+                        text: gpsData.bypassed ? 'ยืนยันการเช็กอินเรียบร้อย กรุณารอฟังเสียงเรียกคิว' : `ยืนยันตำแหน่ง GPS สำเร็จ (ห่างจากสหกรณ์ฯ ${gpsData.distanceMeters} เมตร)`
+                    },
+                    confirmText: 'ติดตามลำดับคิว'
+                });
             } else {
-                showToast(`เจ้าหน้าที่ช่วยเช็กอินคิว ${updated.queueNumber} เข้าสู่คิวบริการแล้ว`, 'success');
+                showToast(`เจ้าหน้าที่ช่วยเช็กอินคิว ${updated.queueNumber} เข้าสู่คิวบริการแล้ว`, 'success', 'เช็กอินโดยเจ้าหน้าที่');
             }
         }
 
@@ -4129,11 +4320,19 @@
         async function deleteStaffUser(userId) {
             const user = appState.staffUsers.find(u => u.id === userId);
             if (!user || user.username === 'admin') return;
-            if (!confirm(`ยืนยันการลบบัญชีเจ้าหน้าที่ "${user.fullName}" ?`)) return;
+            const ok = await showConfirmPopup({
+                type: 'error',
+                category: 'จัดการสิทธิ์เจ้าหน้าที่',
+                title: `ยืนยันการลบบัญชี "${user.fullName}" ?`,
+                message: `ชื่อผู้ใช้งาน: ${user.username}\nบัญชีนี้จะไม่สามารถเข้าสู่ระบบจุดบริการเจ้าหน้าที่ได้อีกต่อไป`,
+                confirmText: 'ลบบัญชีนี้',
+                cancelText: 'ยกเลิก'
+            });
+            if (!ok) return;
             const updated = appState.staffUsers.filter(u => u.id !== userId);
             await dbSaveStaffUsers(updated);
             await recordAuditLog('ลบบัญชีเจ้าหน้าที่', `ลบบัญชี ${user.fullName} (${user.username})`);
-            showToast(`ลบบัญชี ${user.fullName} ออกจากระบบแล้ว`, 'info');
+            showToast(`ลบบัญชี ${user.fullName} ออกจากระบบแล้ว`, 'warning', 'ลบบัญชีสำเร็จ');
         }
 
         async function changeActiveCounter(counterId) {
@@ -4173,9 +4372,17 @@
                 return;
             }
             if (!doesQueueMatchCounter(targetQ, counter.serviceCode)) {
-                if (!confirm(`คิว ${targetQ.queueNumber} อยู่ในหมวดอื่น ต้องการช่วยรับบริการที่ช่อง ${activeCounterId} หรือไม่?`)) {
-                    return;
-                }
+                const ok = await showConfirmPopup({
+                    type: 'warning',
+                    category: 'เรียกคิวข้ามหมวดบริการ',
+                    title: `คิว ${targetQ.queueNumber} อยู่ในหมวดอื่น`,
+                    highlightBadge: targetQ.queueNumber,
+                    highlightLabel: SERVICE_INFO[targetQ.serviceCode]?.name || targetQ.serviceCode,
+                    message: `ต้องการช่วยรับบริการคิวนี้ที่ ช่องบริการ ${activeCounterId} หรือไม่?`,
+                    confirmText: `เรียกมาที่ช่อง ${activeCounterId}`,
+                    cancelText: 'ยกเลิก'
+                });
+                if (!ok) return;
             }
             await executeCallQueue(targetQ, counter, user);
         }
@@ -4250,7 +4457,7 @@
             }
 
             triggerAnnouncementAudio(announcement);
-            showToast(`กำลังเรียกหมายเลขคิว ${updatedQ.queueNumber} ที่ช่องบริการ ${activeCounterId}`, 'success');
+            showToast(`กำลังเรียกหมายเลขคิว ${updatedQ.queueNumber} เข้าสู่ช่องบริการ ${activeCounterId}`, 'calling', `เรียกคิว ${updatedQ.queueNumber}`);
         }
 
         async function staffRecallVoice() {
@@ -4277,6 +4484,17 @@
             if (!counter || !counter.activeQueueId) return;
             const activeQ = appState.queues.find(q => q.id === counter.activeQueueId);
             if (activeQ) {
+                const ok = await showConfirmPopup({
+                    type: 'warning',
+                    category: 'จุดบริการเจ้าหน้าที่',
+                    title: `ยืนยันการข้ามคิวหมายเลข ${activeQ.queueNumber} ?`,
+                    highlightBadge: activeQ.queueNumber,
+                    highlightLabel: activeQ.memberName,
+                    message: 'ระบบจะบันทึกสถานะเป็น "ข้ามคิว (ไม่แสดงตัว)" และปลดล็อกช่องบริการเพื่อเรียกคิวถัดไป',
+                    confirmText: 'ยืนยันข้ามคิว',
+                    cancelText: 'กลับไปเรียกซ้ำ'
+                });
+                if (!ok) return;
                 await dbSaveQueue({
                     ...activeQ,
                     status: 'skipped',
@@ -4285,7 +4503,7 @@
                 });
             }
             await dbSaveCounter(activeCounterId, { ...counter, activeQueueId: null });
-            showToast('ข้ามคิวปัจจุบันเรียบร้อยแล้ว', 'info');
+            showToast(`ข้ามคิว ${activeQ ? activeQ.queueNumber : 'ปัจจุบัน'} เรียบร้อยแล้ว`, 'warning', 'ข้ามคิวแล้ว');
         }
 
         async function confirmTransferQueue() {
@@ -5021,7 +5239,15 @@
         }
 
         async function resetDailySequencesNow() {
-            if (!confirm('ยืนยันการรีเซ็ตเลขรันคิว (A001, B001, C001, D001, E001) สำหรับวันใหม่?')) return;
+            const ok = await showConfirmPopup({
+                type: 'warning',
+                category: 'ผู้ดูแลระบบ (Admin)',
+                title: 'ยืนยันการรีเซ็ตเลขรันคิวสำหรับวันใหม่?',
+                message: 'เลขลำดับคิวทุกหมวด (A001, B001, C001, D001, E001) จะเริ่มนับ 1 ใหม่สำหรับวันนี้ โดยประวัติการบริการเดิมยังคงอยู่',
+                confirmText: 'รีเซ็ตเลขคิววันใหม่',
+                cancelText: 'ยกเลิก'
+            });
+            if (!ok) return;
             const todayStr = getThaiTodayStr();
             appState.meta = { lastResetDate: todayStr };
             appState.sequences = { A: 0, B: 0, C: 0, D: 0, E: 0 };
@@ -5034,11 +5260,24 @@
                 saveLocalAndBroadcast();
             }
             await recordAuditLog('รีเซ็ตเลขคิววันใหม่', `รีเซ็ตเลขคิว A-E ประจำวันที่ ${todayStr}`);
-            showToast('รีเซ็ตเลขคิวสำหรับวันใหม่เรียบร้อยแล้ว', 'success');
+            showToast('รีเซ็ตเลขคิวสำหรับวันใหม่เรียบร้อยแล้ว', 'success', 'รีเซ็ตสำเร็จ');
         }
 
         async function resetDemoData() {
-            if (!confirm('ยืนยันการรีเซ็ตข้อมูลจำลองทั้งหมดในระบบ? ข้อมูลคิวปัจจุบันจะถูกแทนที่ด้วยข้อมูลทดสอบ')) return;
+            const ok = await showConfirmPopup({
+                type: 'error',
+                category: 'ผู้ดูแลระบบ (Admin)',
+                title: 'ยืนยันการรีเซ็ตข้อมูลจำลองทั้งระบบ?',
+                message: 'ข้อมูลคิวปัจจุบันและประวัติการให้บริการทั้งหมดจะถูกแทนที่ด้วยข้อมูลจำลองเริ่มต้น',
+                subBox: {
+                    tone: 'warning',
+                    icon: 'fa-triangle-exclamation',
+                    text: 'คำเตือน: หากเชื่อมต่อ Firebase ใช้งานจริงอยู่ การกดปุ่มนี้จะเขียนทับข้อมูลบนฐานข้อมูลออนไลน์ด้วย'
+                },
+                confirmText: 'ยืนยันรีเซ็ตข้อมูลทดสอบ',
+                cancelText: 'ยกเลิก'
+            });
+            if (!ok) return;
             appState = createInitialDemoState();
             myTrackedQueueId = 'q-demo-2';
             localStorage.setItem(MY_QUEUE_KEY, 'q-demo-2');
@@ -6106,22 +6345,204 @@
             }, 1000);
         }
 
-        function showToast(message, type = 'info') {
+        const POPUP_THEMES = {
+            success: {
+                topbar: 'bg-emerald-600',
+                iconWrap: 'bg-emerald-100 text-emerald-700',
+                icon: 'fa-circle-check',
+                catClass: 'bg-emerald-100 text-emerald-800',
+                catLabel: 'ดำเนินการสำเร็จ',
+                badgeWrap: 'bg-emerald-50 border-emerald-200',
+                badgeText: 'text-emerald-800',
+                btn: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+                toastBorder: 'border-l-emerald-500 border-emerald-200',
+                toastIconWrap: 'bg-emerald-100 text-emerald-700',
+                toastTitle: 'ดำเนินการสำเร็จ'
+            },
+            warning: {
+                topbar: 'bg-amber-500',
+                iconWrap: 'bg-amber-100 text-amber-700',
+                icon: 'fa-triangle-exclamation',
+                catClass: 'bg-amber-100 text-amber-800',
+                catLabel: 'แจ้งเตือนสำคัญ',
+                badgeWrap: 'bg-amber-50 border-amber-200',
+                badgeText: 'text-amber-800',
+                btn: 'bg-amber-600 hover:bg-amber-700 text-white',
+                toastBorder: 'border-l-amber-500 border-amber-200',
+                toastIconWrap: 'bg-amber-100 text-amber-700',
+                toastTitle: 'แจ้งเตือนสำคัญ'
+            },
+            error: {
+                topbar: 'bg-rose-600',
+                iconWrap: 'bg-rose-100 text-rose-600',
+                icon: 'fa-circle-xmark',
+                catClass: 'bg-rose-100 text-rose-700',
+                catLabel: 'ข้อผิดพลาด / ยืนยันการลบ',
+                badgeWrap: 'bg-rose-50 border-rose-200',
+                badgeText: 'text-rose-700',
+                btn: 'bg-rose-600 hover:bg-rose-700 text-white',
+                toastBorder: 'border-l-rose-600 border-rose-200',
+                toastIconWrap: 'bg-rose-100 text-rose-600',
+                toastTitle: 'ไม่สามารถดำเนินการได้'
+            },
+            calling: {
+                topbar: 'bg-brand-900',
+                iconWrap: 'bg-brand-100 text-brand-900',
+                icon: 'fa-bell',
+                catClass: 'bg-brand-100 text-brand-900',
+                catLabel: 'เรียกคิวบริการ',
+                badgeWrap: 'bg-brand-50 border-brand-300',
+                badgeText: 'text-brand-900',
+                btn: 'bg-brand-900 hover:bg-brand-950 text-white',
+                toastBorder: 'border-l-brand-900 border-brand-200',
+                toastIconWrap: 'bg-brand-100 text-brand-900',
+                toastTitle: 'เรียกคิวบริการ'
+            },
+            info: {
+                topbar: 'bg-sky-600',
+                iconWrap: 'bg-sky-100 text-sky-700',
+                icon: 'fa-circle-info',
+                catClass: 'bg-sky-100 text-sky-800',
+                catLabel: 'แจ้งข้อมูลระบบ',
+                badgeWrap: 'bg-sky-50 border-sky-200',
+                badgeText: 'text-sky-900',
+                btn: 'bg-brand-900 hover:bg-brand-950 text-white',
+                toastBorder: 'border-l-sky-600 border-sky-200',
+                toastIconWrap: 'bg-sky-100 text-sky-700',
+                toastTitle: 'แจ้งข้อมูลระบบ'
+            }
+        };
+
+        let activePopupResolver = null;
+
+        function showSystemPopup(options = {}) {
+            return new Promise((resolve) => {
+                if (activePopupResolver) {
+                    const prev = activePopupResolver;
+                    activePopupResolver = null;
+                    prev(false);
+                }
+                const {
+                    type = 'info',
+                    category = '',
+                    title = 'แจ้งเตือนจากระบบ',
+                    message = '',
+                    highlightBadge = '',
+                    highlightLabel = 'หมายเลขคิวของคุณ',
+                    subBox = null,
+                    confirmText = 'รับทราบ / ตกลง',
+                    cancelText = '',
+                    showCancel = false
+                } = options;
+
+                const theme = POPUP_THEMES[type] || POPUP_THEMES.info;
+                const modal = document.getElementById('system-popup-modal');
+                if (!modal) { resolve(true); return; }
+
+                document.getElementById('sys-popup-topbar').className = `h-1.5 w-full ${theme.topbar}`;
+                document.getElementById('sys-popup-icon-wrap').className = `w-12 h-12 rounded-2xl ${theme.iconWrap} flex items-center justify-center text-xl shrink-0`;
+                document.getElementById('sys-popup-icon').className = `fa-solid ${options.icon || theme.icon}`;
+                const catEl = document.getElementById('sys-popup-category');
+                catEl.className = `inline-block text-[10px] font-bold tracking-wide px-2.5 py-0.5 rounded-full ${theme.catClass} mb-1`;
+                catEl.textContent = category || theme.catLabel;
+
+                document.getElementById('sys-popup-title').textContent = title;
+                document.getElementById('sys-popup-message').textContent = message;
+
+                const badgeWrap = document.getElementById('sys-popup-badge-wrap');
+                if (highlightBadge) {
+                    badgeWrap.className = `text-center py-3 px-4 rounded-2xl border ${theme.badgeWrap}`;
+                    document.getElementById('sys-popup-badge-label').textContent = highlightLabel;
+                    const badgeEl = document.getElementById('sys-popup-badge');
+                    badgeEl.className = `text-4xl font-black tracking-wider ${theme.badgeText}`;
+                    badgeEl.textContent = highlightBadge;
+                } else {
+                    badgeWrap.className = 'hidden';
+                }
+
+                const subEl = document.getElementById('sys-popup-subbox');
+                if (subBox && subBox.text) {
+                    const subStyles = {
+                        warning: 'bg-rose-50 border-rose-200 text-rose-800',
+                        amber: 'bg-amber-50 border-amber-200 text-amber-900',
+                        success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+                        calling: 'bg-brand-50 border-brand-200 text-brand-900',
+                        info: 'bg-sky-50 border-sky-200 text-sky-900'
+                    };
+                    subEl.className = `p-3.5 rounded-2xl border text-xs font-medium leading-relaxed flex items-start gap-2.5 ${subStyles[subBox.tone] || subStyles.info}`;
+                    document.getElementById('sys-popup-subbox-icon').className = `fa-solid ${subBox.icon || 'fa-circle-info'} mt-0.5 shrink-0`;
+                    document.getElementById('sys-popup-subbox-text').textContent = subBox.text;
+                } else {
+                    subEl.className = 'hidden';
+                }
+
+                const cancelBtn = document.getElementById('sys-popup-cancel-btn');
+                const confirmBtn = document.getElementById('sys-popup-confirm-btn');
+                if (showCancel) {
+                    cancelBtn.classList.remove('hidden');
+                    cancelBtn.textContent = cancelText || 'ยกเลิก';
+                } else {
+                    cancelBtn.classList.add('hidden');
+                }
+                confirmBtn.className = `flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition ${theme.btn}`;
+                confirmBtn.textContent = confirmText;
+
+                activePopupResolver = resolve;
+                modal.classList.remove('hidden');
+            });
+        }
+
+        function showConfirmPopup(options = {}) {
+            return showSystemPopup({
+                type: options.type || 'warning',
+                category: options.category || 'ยืนยันการทำรายการ',
+                title: options.title || 'ยืนยันการดำเนินการ',
+                message: options.message || '',
+                highlightBadge: options.highlightBadge || '',
+                highlightLabel: options.highlightLabel || 'หมายเลขคิว',
+                subBox: options.subBox || null,
+                confirmText: options.confirmText || 'ยืนยัน',
+                cancelText: options.cancelText || 'ยกเลิก',
+                showCancel: true
+            });
+        }
+
+        function resolveSystemPopup(result) {
+            const modal = document.getElementById('system-popup-modal');
+            if (modal) modal.classList.add('hidden');
+            if (activePopupResolver) {
+                const fn = activePopupResolver;
+                activePopupResolver = null;
+                fn(!!result);
+            }
+        }
+
+        function showToast(message, type = 'info', customTitle = '') {
             const container = document.getElementById('toast-container');
             if (!container) return;
-            const colors = {
-                success: 'bg-brand-900 text-white border-brand-700/60',
-                error: 'bg-rose-600 text-white border-rose-400/50',
-                info: 'bg-brand-700 text-white border-brand-500/50'
-            };
+            const theme = POPUP_THEMES[type] || POPUP_THEMES.info;
+            const titleText = customTitle || theme.toastTitle;
             const toast = document.createElement('div');
-            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
-            toast.innerHTML = `<i class="fa-solid fa-circle-info shrink-0"></i> <span>${escapeHtml(message)}</span>`;
+            toast.className = `pointer-events-auto bg-white/95 backdrop-blur-md text-slate-800 px-3.5 py-3 rounded-2xl shadow-xl border border-l-4 ${theme.toastBorder} flex items-start gap-2.5 transition-all duration-300`;
+            toast.innerHTML = `
+                <div class="w-8 h-8 rounded-xl ${theme.toastIconWrap} flex items-center justify-center text-sm shrink-0 mt-0.5">
+                    <i class="fa-solid ${theme.icon}"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs font-bold text-slate-900 leading-tight">${escapeHtml(titleText)}</p>
+                    <p class="text-xs text-slate-600 mt-0.5 leading-snug">${escapeHtml(message)}</p>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 text-xs p-1 shrink-0" aria-label="ปิด">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
             container.appendChild(toast);
+            const duration = (type === 'error' || type === 'warning' || type === 'calling') ? 5200 : 3800;
             setTimeout(() => {
                 toast.style.opacity = '0';
+                toast.style.transform = 'translateX(12px)';
                 setTimeout(() => toast.remove(), 300);
-            }, 3500);
+            }, duration);
         }
 
         window.onload = function () {
@@ -6154,11 +6575,12 @@
                 updateFirebaseStatusUI('local');
             }
 
-            // ตรวจสอบพารามิเตอร์ URL (?view=tv&kiosk=1, ?mode=member, ?lineUserId=Uxxxx)
+            // ตรวจสอบพารามิเตอร์ URL (?view=tv&kiosk=1, ?mode=member, ?mode=booking, ?tab=booking|track|walkin, ?lineUserId=Uxxxx)
             const params = new URLSearchParams(window.location.search);
             const targetView = params.get('view');
             const kioskFlag = params.get('kiosk');
             const portalMode = params.get('mode');
+            const targetTab = params.get('tab');
             const lineUidParam = (params.get('lineUserId') || '').trim();
 
             if (lineUidParam) {
@@ -6167,6 +6589,9 @@
             }
             if (portalMode === 'member') {
                 isMemberOnlyPortal = true;
+            } else if (portalMode === 'booking') {
+                isMemberOnlyPortal = true;
+                isPureBookingLink = true;
             }
             applyMemberOnlyPortalUI();
 
@@ -6181,7 +6606,13 @@
             if (targetView && ['member', 'staff', 'tv', 'admin'].includes(targetView) && !isMemberOnlyPortal) {
                 switchMainView(targetView);
             } else {
-                renderAllViews();
+                if (portalMode === 'booking') {
+                    switchMemberTab('booking');
+                } else if (targetTab && ['walkin', 'booking', 'track'].includes(targetTab)) {
+                    switchMemberTab(targetTab);
+                } else {
+                    renderAllViews();
+                }
             }
         };
     </script>
