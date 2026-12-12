@@ -1282,6 +1282,49 @@
                     </div>
                 </div>
 
+                <!-- 0.5 ศูนย์จำลองข้อมูลและทดสอบระบบแจ้งเตือนครบวงจร (สำหรับ Admin ทดสอบ/สาธิต) -->
+                <div id="admin-simulator-panel" class="bg-white rounded-3xl shadow-sm border border-brand-200 p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-brand-900 flex items-center gap-2">
+                                <i class="fa-solid fa-flask-vial text-brand-700"></i> โหมดจำลองข้อมูลและทดสอบระบบแจ้งเตือนครบวงจร
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">สร้างคิวจำลอง (<code class="bg-brand-50 text-brand-900 px-1 rounded">A099</code> Walk-in และ <code class="bg-brand-50 text-brand-900 px-1 rounded">D099</code> จองออนไลน์) เพื่อทดสอบ Pop-up, เสียงกระดิ่ง, สั่น, แจ้งเตือนเบราว์เซอร์ และแบบประเมินดาวได้ใน 1 คลิก</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button type="button" onclick="runFullNotificationAutoDemo()" class="px-4 py-2 rounded-xl coop-gradient hover:opacity-95 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-play"></i> เล่นจำลองอัตโนมัติครบ 4 จังหวะ
+                            </button>
+                            <button type="button" onclick="cleanupSimulatedQueues()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1 transition">
+                                <i class="fa-solid fa-broom"></i> ล้างคิวจำลอง
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                        <button type="button" onclick="simulateSetupTestScenario()" class="p-3 rounded-2xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-left transition space-y-1">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-900"><i class="fa-solid fa-database text-brand-700"></i> 1. สร้างชุดข้อมูลจำลอง</span>
+                            <p class="text-[11px] text-slate-500">สร้างคิวรอ A097–A099 + คิวจองวันนี้ D099 และผูกบนเครื่องนี้</p>
+                        </button>
+                        <button type="button" onclick="simulateNotifyEvent('checkin')" class="p-3 rounded-2xl bg-rose-50/80 hover:bg-rose-100/80 border border-rose-200 text-left transition space-y-1">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-800"><i class="fa-solid fa-triangle-exclamation text-rose-600"></i> 2. เตือนเช็กอิน (แดง)</span>
+                            <p class="text-[11px] text-rose-700/80">จำลองแจ้งเตือน "อย่าลืมเช็กอิน!" สำหรับคิวจอง D099</p>
+                        </button>
+                        <button type="button" onclick="simulateNotifyEvent('nearturn')" class="p-3 rounded-2xl bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200 text-left transition space-y-1">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900"><i class="fa-solid fa-hourglass-half text-amber-600"></i> 3. ใกล้ถึงคิว (ส้ม)</span>
+                            <p class="text-[11px] text-amber-800/80">จำลองเหลืออีก 2 คิว (A099) + เสียงกระดิ่ง + ป๊อปอัป</p>
+                        </button>
+                        <button type="button" onclick="simulateNotifyEvent('calling')" class="p-3 rounded-2xl bg-brand-50 hover:bg-brand-100 border border-brand-300 text-left transition space-y-1">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-900"><i class="fa-solid fa-bell text-brand-800"></i> 4. ถึงคิวแล้ว! (น้ำเงินเขียว)</span>
+                            <p class="text-[11px] text-slate-600">เรียกคิว A099 เข้าช่อง 1 + Pop-up กลางจอ + เสียงประกาศ</p>
+                        </button>
+                        <button type="button" onclick="simulateNotifyEvent('completed')" class="p-3 rounded-2xl bg-emerald-50/80 hover:bg-emerald-100/80 border border-emerald-200 text-left transition space-y-1">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-900"><i class="fa-solid fa-star text-amber-500"></i> 5. เสร็จสิ้น + ประเมินดาว</span>
+                            <p class="text-[11px] text-emerald-800/80">จบงาน A099 + เด้งหน้าต่างประเมินความพึงพอใจ 1–5 ดาว</p>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- 1. แผงเชื่อมต่อฐานข้อมูล Firebase Realtime Database -->
                 <div id="admin-firebase-settings-panel" class="bg-white rounded-3xl shadow-sm border border-amber-200 p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
@@ -3204,6 +3247,254 @@
                     }
                 }
             });
+        }
+
+        // =========================================================================
+        // โหมดจำลองข้อมูลและทดสอบระบบแจ้งเตือนครบวงจร (Admin Notification Simulator)
+        // =========================================================================
+        let autoDemoTimers = [];
+
+        function clearSimDedupeKeys() {
+            const cleanedEvents = getBrowserNotifiedEvents().filter(k => !String(k).includes('q-sim-'));
+            localStorage.setItem(BROWSER_NOTIFIED_EVENTS_KEY, JSON.stringify(cleanedEvents));
+            const cleanedCsat = getPromptedCsatIds().filter(id => !String(id).startsWith('q-sim-'));
+            localStorage.setItem(CSAT_PROMPTED_KEY, JSON.stringify(cleanedCsat));
+        }
+
+        async function dbRemoveQueueById(queueId) {
+            appState.queues = appState.queues.filter(q => q.id !== queueId);
+            if (firebaseRootRef) {
+                try {
+                    await firebaseRootRef.child(`queues/${queueId}`).remove();
+                } catch (e) { console.warn('Remove queue error:', e); }
+            } else {
+                saveLocalAndBroadcast();
+            }
+        }
+
+        async function simulateSetupTestScenario(silent = false) {
+            const now = Date.now();
+            const todayStr = getThaiTodayStr();
+            clearSimDedupeKeys();
+
+            // เปิดการแจ้งเตือนผ่านเบราว์เซอร์อัตโนมัติ (ขอสิทธิ์หากยังไม่ได้ขอ)
+            if (!isBrowserNotifyEnabled()) {
+                await enableMemberBrowserNotifications();
+            }
+
+            const simQueues = [
+                {
+                    id: 'q-sim-a97',
+                    queueNumber: 'A097',
+                    type: 'walk-in',
+                    memberId: '90001',
+                    memberName: 'นายทดสอบ คิวที่หนึ่ง',
+                    department: 'รพ.สตูล',
+                    phone: '080-000-0097',
+                    serviceCode: 'A',
+                    note: '[ข้อมูลจำลอง] ยื่นกู้สามัญ',
+                    status: 'waiting',
+                    counterId: null,
+                    createdAt: now - 300000
+                },
+                {
+                    id: 'q-sim-a98',
+                    queueNumber: 'A098',
+                    type: 'walk-in',
+                    memberId: '90002',
+                    memberName: 'นางทดสอบ คิวที่สอง',
+                    department: 'สสจ.สตูล',
+                    phone: '080-000-0098',
+                    serviceCode: 'A',
+                    note: '[ข้อมูลจำลอง] สอบถามสิทธิ์กู้',
+                    status: 'waiting',
+                    counterId: null,
+                    createdAt: now - 200000
+                },
+                {
+                    id: 'q-sim-a99',
+                    queueNumber: 'A099',
+                    type: 'walk-in',
+                    memberId: '99999',
+                    memberName: 'สมาชิกจำลอง ทดสอบแจ้งเตือน',
+                    department: 'รพ.สตูล',
+                    phone: '089-999-9999',
+                    serviceCode: 'A',
+                    note: '[ข้อมูลจำลอง] ทดสอบระบบแจ้งเตือนคิวครบวงจร',
+                    status: 'waiting',
+                    counterId: null,
+                    createdAt: now - 100000
+                },
+                {
+                    id: 'q-sim-d99',
+                    queueNumber: 'D099',
+                    type: 'booking',
+                    memberId: '99999',
+                    memberName: 'สมาชิกจำลอง ทดสอบแจ้งเตือน',
+                    department: 'รพ.สตูล',
+                    phone: '089-999-9999',
+                    serviceCode: 'A',
+                    bookingDate: todayStr,
+                    bookingSlot: '10:00 - 11:00 น.',
+                    note: '[ข้อมูลจำลอง] ทดสอบแจ้งเตือนอย่าลืมเช็กอิน',
+                    status: 'booked',
+                    counterId: null,
+                    createdAt: now - 50000
+                }
+            ];
+
+            for (const sq of simQueues) {
+                await dbSaveQueue(sq);
+            }
+
+            rememberMyBookingId('q-sim-a99');
+            rememberMyBookingId('q-sim-d99');
+            myTrackedQueueId = 'q-sim-a99';
+            localStorage.setItem(MY_QUEUE_KEY, 'q-sim-a99');
+
+            renderAllViews();
+            if (!silent) {
+                showToast('สร้างคิวจำลอง A097–A099 และคิวจองวันนี้ D099 พร้อมผูกกับเครื่องนี้เรียบร้อยแล้ว', 'success', 'สร้างชุดข้อมูลจำลองสำเร็จ');
+            }
+        }
+
+        async function simulateNotifyEvent(stage) {
+            const todayStr = getThaiTodayStr();
+            // หากยังไม่มีคิวจำลอง ให้สร้างให้อัตโนมัติก่อน
+            if (!appState.queues.some(q => q.id === 'q-sim-a99') || !appState.queues.some(q => q.id === 'q-sim-d99')) {
+                await simulateSetupTestScenario(true);
+            }
+            clearSimDedupeKeys();
+            if (!isBrowserNotifyEnabled()) {
+                localStorage.setItem(BROWSER_NOTIFY_ENABLED_KEY, '1');
+            }
+            getSharedAudioContext();
+
+            if (stage === 'checkin') {
+                switchMainView('member');
+                switchMemberTab('track');
+                const d99 = appState.queues.find(q => q.id === 'q-sim-d99');
+                if (d99) {
+                    await dbSaveQueue({ ...d99, status: 'booked', bookingDate: todayStr });
+                }
+                const checkinMax = (appState.locationSettings && appState.locationSettings.checkinMaxMeters) || 300;
+                sendBrowserNotification(
+                    '⚠️ อย่าลืมเช็กอิน! คิวจอง D099',
+                    `รอบ 10:00 - 11:00 น. กรุณากดเช็กอินเมื่อถึงสหกรณ์ฯ (ระยะไม่เกิน ${checkinMax} เมตร)`,
+                    { tag: 'sim-checkin', urgent: false, toastType: 'warning' }
+                );
+                return;
+            }
+
+            if (stage === 'nearturn') {
+                switchMainView('member');
+                switchMemberTab('track');
+                const a99 = appState.queues.find(q => q.id === 'q-sim-a99');
+                if (a99) {
+                    await dbSaveQueue({ ...a99, status: 'waiting', counterId: null });
+                }
+                sendBrowserNotification(
+                    '⏰ ใกล้ถึงคิวแล้ว! หมายเลข A099',
+                    'เหลืออีก 2 คิวจะถึงคิวท่าน (งานสินเชื่อ) กรุณาเตรียมเอกสารรอเรียกบริเวณพื้นที่รับรอง',
+                    { tag: 'sim-nearturn', urgent: false, toastType: 'warning' }
+                );
+                return;
+            }
+
+            if (stage === 'calling') {
+                switchMainView('member');
+                switchMemberTab('track');
+                const a99 = appState.queues.find(q => q.id === 'q-sim-a99');
+                const now = Date.now();
+                if (a99) {
+                    const callingQ = {
+                        ...a99,
+                        status: 'calling',
+                        counterId: '1',
+                        calledAt: now,
+                        staffName: 'นางสาวสุภาพร ใจดี'
+                    };
+                    await dbSaveQueue(callingQ);
+                    const c1 = appState.counters['1'] || { id: '1', serviceCode: 'A', staffName: 'นางสาวสุภาพร ใจดี', activeQueueId: null };
+                    await dbSaveCounter('1', { ...c1, activeQueueId: callingQ.id });
+                    const announcement = {
+                        queueId: callingQ.id,
+                        queueNumber: callingQ.queueNumber,
+                        counterId: '1',
+                        timestamp: now
+                    };
+                    await dbSaveLatestAnnouncement(announcement);
+                    triggerAnnouncementAudio(announcement);
+                }
+                return;
+            }
+
+            if (stage === 'completed') {
+                switchMainView('member');
+                switchMemberTab('track');
+                const a99 = appState.queues.find(q => q.id === 'q-sim-a99');
+                const now = Date.now();
+                if (a99) {
+                    const doneQ = {
+                        ...a99,
+                        status: 'completed',
+                        counterId: '1',
+                        staffName: 'นางสาวสุภาพร ใจดี',
+                        calledAt: a99.calledAt || (now - 360000),
+                        completedAt: now,
+                        staffNote: '[จำลอง] ดำเนินการเสร็จสมบูรณ์',
+                        rating: null
+                    };
+                    await dbSaveQueue(doneQ);
+                    if (appState.counters['1'] && appState.counters['1'].activeQueueId === a99.id) {
+                        await dbSaveCounter('1', { ...appState.counters['1'], activeQueueId: null });
+                    }
+                    resolveSystemPopup(false);
+                    openCsatModal('q-sim-a99');
+                }
+            }
+        }
+
+        async function runFullNotificationAutoDemo() {
+            autoDemoTimers.forEach(t => clearTimeout(t));
+            autoDemoTimers = [];
+
+            await simulateSetupTestScenario(true);
+            switchMainView('member');
+            switchMemberTab('track');
+
+            showToast('เริ่มโหมดจำลองอัตโนมัติ 4 จังหวะ (เตือนเช็กอิน → ใกล้ถึงคิว → ถึงคิวเรียก → ประเมินความพึงพอใจ)', 'info', 'เริ่มการจำลองอัตโนมัติ');
+
+            autoDemoTimers.push(setTimeout(() => simulateNotifyEvent('checkin'), 800));
+            autoDemoTimers.push(setTimeout(() => simulateNotifyEvent('nearturn'), 4800));
+            autoDemoTimers.push(setTimeout(() => simulateNotifyEvent('calling'), 9200));
+            autoDemoTimers.push(setTimeout(() => simulateNotifyEvent('completed'), 15000));
+        }
+
+        async function cleanupSimulatedQueues() {
+            autoDemoTimers.forEach(t => clearTimeout(t));
+            autoDemoTimers = [];
+            const simIds = ['q-sim-a97', 'q-sim-a98', 'q-sim-a99', 'q-sim-d99'];
+            for (const sid of simIds) {
+                if (appState.queues.some(q => q.id === sid)) {
+                    await dbRemoveQueueById(sid);
+                }
+            }
+            if (appState.counters['1'] && simIds.includes(appState.counters['1'].activeQueueId)) {
+                await dbSaveCounter('1', { ...appState.counters['1'], activeQueueId: null });
+            }
+            const nextMyIds = getMyBookingIds().filter(id => !simIds.includes(id));
+            localStorage.setItem(MY_BOOKINGS_KEY, JSON.stringify(nextMyIds));
+            if (simIds.includes(myTrackedQueueId)) {
+                myTrackedQueueId = nextMyIds[0] || '';
+                if (myTrackedQueueId) localStorage.setItem(MY_QUEUE_KEY, myTrackedQueueId);
+                else localStorage.removeItem(MY_QUEUE_KEY);
+            }
+            clearSimDedupeKeys();
+            closeCsatModal();
+            resolveSystemPopup(false);
+            renderAllViews();
+            showToast('ล้างคิวจำลองทดสอบทั้งหมดออกเรียบร้อยแล้ว (ข้อมูลคิวจริงยังคงอยู่ครบถ้วน)', 'success', 'ล้างข้อมูลจำลองแล้ว');
         }
 
         async function ensureDailyReset() {
